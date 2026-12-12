@@ -301,6 +301,9 @@ export const CAMPUS_EXTRA_BUILDINGS = [
       { type: 'dome', offsetX: 3.6, offsetZ: 0.2, radius: 3.1, height: 2.3 },
       { type: 'hvac_row', offsetX: -10.8, offsetZ: -1.2, count: 2, width: 1.4, depth: 1.1, height: 1.1, gap: 0.6 },
     ],
+    // 19차(2026-12-12 운영자 「2공학관 뒤에는 흡연실하고 엘리베이터 공간이 있고」): 북면 바깥 엘리베이터 탑.
+    // 자리·크기는 추정(사진 없음): 중앙 유리탑 서쪽 옆(모형 x −23.3 ~ −19.7), 북면에서 3 m 나옴, 1층 북면에 출입문
+    backElevator: { offsetX: 10.0, width: 3.6, depth: 3.0, capAbove: 1.4 },
     s08Group: 'eng2',
   },
   {
@@ -3720,14 +3723,16 @@ export const SURROUND_DATA = {
   lots: [
     [[34, 14.5], [56.5, 14.5], [56.5, 40], [34, 40]],          // 대학본부 남동쪽 (전기차충전소)
     [[62.5, 0], [80, 0], [80, 42], [62.5, 42]],                 // 동쪽 순암로 동편 두 줄 주차
-    [[-46, -142.5], [15, -142.5], [15, -136.5], [-46, -136.5]], // 제2공학관 북쪽 주차 줄 (위성 03 P)
+    [[-46, -142.5], [15, -142.5], [15, -136.5], [-46, -136.5]], // 제2공학관 북쪽 뒷마당 포장면 (19차, 2026-12-12 운영자: 주차장 아님, 위성 03의 P 표시와 다름)
     [[-140, -100], [-118, -94], [-121, -87], [-140, -92]],      // 서쪽 상가 앞
   ],
   stalls: [
     { p: [64.5, 1.5], d: [0, 1], f: [1, 0], n: 15, fill: 0.85 },
     { p: [79.5, 1.5], d: [0, 1], f: [-1, 0], n: 15, fill: 0.7 },
     { p: [36, 39.5], d: [1, 0], f: [0, -1], n: 7, fill: 0.55 },
-    { p: [-45, -142], d: [1, 0], f: [0, 1], n: 23, fill: 0.5 },
+    // 제2공학관 북쪽 줄: 19차(2026-12-12) 운영자 「주차장은 없어」 → 선·차를 그리지 않음(lines: false, fill 0).
+    // 줄 자체는 남겨 다른 주차장 차의 뽑기 순서(색·빈 칸)가 바뀌지 않게 함. 이전 값 fill 0.5, 칸 23개
+    { p: [-45, -142], d: [1, 0], f: [0, 1], n: 23, fill: 0, lines: false },
   ],
   // 산학협력관 낮은 마당 주차 칸에 세운 차 (위성 03: 동면 앞 차량)
   yardCars: { fill: 0.6 },
@@ -3752,6 +3757,19 @@ export const SURROUND_DATA = {
   greenCourt: [[65, -45], [77, -45], [77, -31], [65, -31]],
   // 동쪽 코트와 동쪽 도로 사이 큰 나무 줄 (사진 09·13: 코트 동쪽 키 큰 나무)
   courtRow: { x: 45.6, z0: -72, z1: -32, every: 6.6, gap: 1.4 },   // gap: 15차, 동쪽 외곽 도로 서쪽 가장자리와 줄기 사이 최소 간격
+  // 19차(2026-12-12 운영자 「2공학관 뒤에는 흡연실하고 엘리베이터 공간이 있고 왼쪽엔 후문이 있어. 그리고 오른쪽 풀밭쪽 사이드에
+  // 아파트쪽으로 올라가는 계단이 있을뿐 주차장은 없어」). 왼쪽·오른쪽은 운영자 화면(북쪽에서 북면을 바라봄) 기준 → 왼쪽 = 동쪽, 오른쪽 = 서쪽 풀밭.
+  // 사진이 없어 자리·크기는 모두 추정. 엘리베이터 탑은 건물 데이터(eng2_west.backElevator)에 있음
+  eng2Back: {
+    smoking: { x: -36.0, z: -139.4, w: 4.2, d: 2.4, h: 2.5 },       // 흡연실: 서쪽 동 북면 뒤 뒷마당 안 유리 부스
+    fenceRuns: [[-45.6, 9.0], [16.4, 32.0]],                          // 북쪽 길 남쪽 보도 안쪽 선을 따라가는 흰 울타리 (x 구간)
+    fenceReturn: { x: 32.0, z1: -134.2 },                              // 동쪽 끝: 산학협력관 낮은 마당 북쪽 옹벽 모서리까지
+    gate: { x0: 9.0, x1: 16.4 },                                       // 후문: 동쪽 끝(운영자 화면 왼쪽), 미닫이 문은 열어 둠
+    stairs: { xFoot: -46.8, zc: -139.5, width: 2.2, steps: 10, rise: 0.16, run: 0.38 },  // 서쪽 풀밭으로 오르는 계단
+    bank: { halfTop: 2.2, side: 1.5, xEnd: -67.0 },                    // 계단 둔덕: 꼭대기에서 서쪽 큰길 보도 쪽으로 완만히 내려감
+    pathTo: -69.8,                                                     // 둔덕 끝에서 서쪽 큰길 동쪽 보도까지 이어지는 길
+    treeKeep: [[-71, -144.6], [-46.4, -144.6], [-46.4, -134.4], [-71, -134.4]],  // 계단·둔덕·길 자리 나무 빼기
+  },
 };
 
 const SURROUND_COLORS = {
@@ -4016,9 +4034,11 @@ function buildSurroundings(siteGroup, mats, yardOutline) {
     const [px, pz] = st.p, [dx, dz] = st.d, [fx, fz] = st.f;
     for (let i = 0; i <= st.n; i++) {
       const ax = px + dx * i * 2.5, az = pz + dz * i * 2.5;
-      const ln = makeBox(Math.abs(fx) * 5 + Math.abs(dx) * 0.12, 0.02, Math.abs(fz) * 5 + Math.abs(dz) * 0.12, lineMat, false, true);
-      ln.position.set(ax + fx * 2.5, 0.055, az + fz * 2.5);
-      g.add(ln);
+      if (st.lines !== false) {
+        const ln = makeBox(Math.abs(fx) * 5 + Math.abs(dx) * 0.12, 0.02, Math.abs(fz) * 5 + Math.abs(dz) * 0.12, lineMat, false, true);
+        ln.position.set(ax + fx * 2.5, 0.055, az + fz * 2.5);
+        g.add(ln);
+      }
       if (i < st.n) stallSpots.push({ x: ax + dx * 1.25 + fx * 2.6, z: az + dz * 1.25 + fz * 2.6, yaw: Math.atan2(-fz, fx), fill: st.fill, y: 0 });
     }
   }
@@ -4257,6 +4277,9 @@ function buildSurroundings(siteGroup, mats, yardOutline) {
   }
   scatter(P.pts, 7.5, { skip: 0.35, extraKeep: parkKeep });
 
+  // 19차: 제2공학관 뒤쪽 (흡연실·울타리·후문·서쪽 계단 둔덕). 계단 자리 나무는 뽑은 뒤에 빼서 다른 나무·차 뽑기 순서는 그대로
+  buildEng2Back(g, S, C, roadFrames, trees);
+
   {
     const crownGeo = new THREE.IcosahedronGeometry(1, 1);
     const coneGeo = new THREE.ConeGeometry(1, 1, 8);
@@ -4346,6 +4369,321 @@ function buildSurroundings(siteGroup, mats, yardOutline) {
 
   siteGroup.add(g);
   return g;
+}
+
+/**
+ * 19차(2026-12-12 운영자 설명, 사진 없음): 제2공학관 뒤쪽 뒷마당
+ * - 흡연실: 유리 부스(기둥·지붕·환기 상자·재떨이·긴 의자·「흡연실」 표지)
+ * - 울타리: 북쪽 길 남쪽 보도 안쪽 선을 따라 흰 살 울타리, 동쪽 끝은 산학협력관 낮은 마당 옹벽 모서리까지
+ * - 후문: 동쪽 끝 문기둥 2개 + 열어 둔 미닫이 철문 + 「후문」 표지
+ * - 계단: 뒷마당 서쪽 끝에서 서쪽 풀밭 둔덕으로 오르는 계단(옆벽·손잡이), 둔덕 꼭대기 길은 서쪽 큰길 보도까지 완만히 내려감
+ */
+function buildEng2Back(g, S, C, roadFrames, trees) {
+  const E = S.eng2Back;
+  const root = new THREE.Group();
+  root.name = 'eng2_back';
+  const steel = new THREE.MeshStandardMaterial({ color: 0x5f666b, roughness: 0.55, metalness: 0.35, envMapIntensity: 0.6 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xf1f2ef, roughness: 0.6, metalness: 0.1, envMapIntensity: 0.5 });
+  const concrete = new THREE.MeshStandardMaterial({ color: C.stone, roughness: 0.9, envMapIntensity: 0.35 });
+  const pathMat = new THREE.MeshStandardMaterial({ color: C.path, roughness: 0.92, envMapIntensity: 0.3 });
+  const glass = new THREE.MeshStandardMaterial({
+    color: 0xc4dade, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.4, depthWrite: false, envMapIntensity: 0.9,
+  });
+  const signTex = (text, bg) => {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 96;
+    const x = c.getContext('2d');
+    x.fillStyle = bg; x.fillRect(0, 0, 256, 96);
+    x.fillStyle = '#ffffff';
+    x.font = `700 58px ${KOREAN_FONT}`;
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(text, 128, 52);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  };
+  // 앞뒤 두 면에 글자가 바로 읽히는 얇은 표지판 (가로 w, 세로 h, 가운데 x·y·z, yaw)
+  const addSign = (text, bg, w, h, x, y, z, yaw = 0) => {
+    const sg = new THREE.Group();
+    const back = makeBox(w + 0.06, h + 0.06, 0.05, steel, true, true);
+    sg.add(back);
+    const mat = new THREE.MeshStandardMaterial({ map: signTex(text, bg), roughness: 0.6, envMapIntensity: 0.4 });
+    for (const side of [1, -1]) {
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+      pl.position.z = side * 0.03;
+      if (side < 0) pl.rotation.y = Math.PI;
+      sg.add(pl);
+    }
+    sg.position.set(x, y, z);
+    sg.rotation.y = yaw;
+    root.add(sg);
+    return sg;
+  };
+
+  // 1) 흡연실 유리 부스
+  {
+    const b = E.smoking;
+    const bg = new THREE.Group();
+    bg.name = 'eng2_back_smoking_booth';
+    bg.position.set(b.x, 0, b.z);
+    const base = 0.1;
+    const fl = makeBox(b.w + 0.3, base, b.d + 0.3, concrete, false, true);
+    fl.position.y = base / 2;
+    bg.add(fl);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const post = makeBox(0.1, b.h, 0.1, steel, true, true);
+      post.position.set(sx * (b.w / 2 - 0.05), base + b.h / 2, sz * (b.d / 2 - 0.05));
+      bg.add(post);
+    }
+    const roof = makeBox(b.w + 0.5, 0.16, b.d + 0.5, white, true, true);
+    roof.position.y = base + b.h + 0.08;
+    bg.add(roof);
+    const fan = makeBox(0.9, 0.45, 0.9, steel, true, true);
+    fan.position.set(b.w / 2 - 0.8, base + b.h + 0.16 + 0.22, 0);
+    bg.add(fan);
+    const gh = b.h - 0.3, gy = base + 0.15 + gh / 2;
+    const gN = makeBox(b.w - 0.14, gh, 0.04, glass, false, false);
+    gN.position.set(0, gy, -b.d / 2 + 0.05);
+    bg.add(gN);
+    for (const sx of [-1, 1]) {
+      const gs = makeBox(0.04, gh, b.d - 0.14, glass, false, false);
+      gs.position.set(sx * (b.w / 2 - 0.05), gy, 0);
+      bg.add(gs);
+      // 남면(건물 쪽)은 가운데 1.3 m 출입구, 양옆만 유리
+      const pw = (b.w - 1.3) / 2 - 0.1;
+      const gsS = makeBox(pw, gh, 0.04, glass, false, false);
+      gsS.position.set(sx * (0.65 + pw / 2), gy, b.d / 2 - 0.05);
+      bg.add(gsS);
+    }
+    const rail = makeBox(b.w - 0.1, 0.06, b.d - 0.1, steel, false, false);   // 유리 아래 띠
+    rail.position.y = base + 0.15;
+    bg.add(rail);
+    const bench = makeBox(b.w - 0.8, 0.08, 0.45, steel, true, true);
+    bench.position.set(0, base + 0.45, -b.d / 2 + 0.4);
+    bg.add(bench);
+    for (const sx of [-1, 1]) {
+      const leg = makeBox(0.08, 0.45, 0.4, steel, true, true);
+      leg.position.set(sx * (b.w / 2 - 0.7), base + 0.22, -b.d / 2 + 0.4);
+      bg.add(leg);
+      const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.9, 12), steel);
+      tray.position.set(sx * 1.1, base + 0.45, 0.35);
+      tray.castShadow = true;
+      bg.add(tray);
+    }
+    root.add(bg);
+    addSign('흡연실', '#2f6f5a', 1.7, 0.55, b.x, base + b.h + 0.16 + 0.42, b.z - b.d / 2 - 0.2);
+  }
+
+  // 2) 울타리 선: 북쪽 길 남쪽 보도 안쪽 선 (x로 보간)
+  const rd = S.roads.find((r) => r.id === 'north');
+  const off = rd.width / 2 + rd.walk + 0.3;
+  const edge = roadFrames.north.map((f) => {
+    const sg = f.nz > 0 ? 1 : -1;
+    return [f.x + f.nx * sg * off, f.z + f.nz * sg * off];
+  }).sort((a, b) => a[0] - b[0]);
+  const edgeZ = (x) => {
+    for (let i = 1; i < edge.length; i++) {
+      if (edge[i][0] >= x) {
+        const [x0, z0] = edge[i - 1], [x1, z1] = edge[i];
+        return z0 + ((z1 - z0) * (x - x0)) / ((x1 - x0) || 1);
+      }
+    }
+    return edge[edge.length - 1][1];
+  };
+  const fenceH = 1.5;
+  const pickets = [];
+  const addFence = (a, b) => {
+    const dx = b[0] - a[0], dz = b[1] - a[1];
+    const len = Math.hypot(dx, dz);
+    const ang = Math.atan2(-dz, dx);
+    for (const y of [0.18, fenceH - 0.06]) {
+      const r = makeBox(len, 0.06, 0.05, white, true, true);
+      r.position.set((a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2);
+      r.rotation.y = ang;
+      root.add(r);
+    }
+    const n = Math.max(1, Math.round(len / 0.3));
+    for (let i = 0; i < n; i++) pickets.push([a[0] + (dx * (i + 0.5)) / n, a[1] + (dz * (i + 0.5)) / n, ang]);
+  };
+  const addPost = (x, z, h = fenceH + 0.1, w = 0.09) => {
+    const p = makeBox(w, h, w, white, true, true);
+    p.position.set(x, h / 2, z);
+    root.add(p);
+  };
+  for (const [x0, x1] of E.fenceRuns) {
+    const n = Math.max(1, Math.ceil((x1 - x0) / 2.4));
+    let prev = null;
+    for (let i = 0; i <= n; i++) {
+      const x = x0 + ((x1 - x0) * i) / n;
+      const pt = [x, edgeZ(x)];
+      addPost(pt[0], pt[1]);
+      if (prev) addFence(prev, pt);
+      prev = pt;
+    }
+  }
+  {
+    const R = E.fenceReturn;
+    const a = [R.x, edgeZ(R.x)];
+    const n = Math.max(1, Math.ceil(Math.abs(R.z1 - a[1]) / 2.4));
+    let prev = a;
+    for (let i = 1; i <= n; i++) {
+      const pt = [R.x, a[1] + ((R.z1 - a[1]) * i) / n];
+      addPost(pt[0], pt[1]);
+      addFence(prev, pt);
+      prev = pt;
+    }
+  }
+  {
+    const geo = new THREE.BoxGeometry(0.035, fenceH - 0.25, 0.035);
+    const im = new THREE.InstancedMesh(geo, white, Math.max(1, pickets.length));
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+    pickets.forEach(([x, z, ang], i) => {
+      q.setFromAxisAngle(up, ang);
+      m4.compose(v.set(x, 0.18 + (fenceH - 0.25) / 2, z), q, one);
+      im.setMatrixAt(i, m4);
+    });
+    im.count = pickets.length;
+    im.castShadow = true;
+    im.name = 'eng2_back_fence_pickets';
+    root.add(im);
+  }
+
+  // 3) 후문: 문기둥 2개 + 열어 둔 미닫이 철문(동쪽 울타리 안쪽에 겹쳐 둠) + 「후문」 표지
+  {
+    const G = E.gate;
+    const za = edgeZ(G.x0), zb = edgeZ(G.x1);
+    const ang = Math.atan2(-(zb - za), G.x1 - G.x0);
+    for (const [x, z] of [[G.x0, za], [G.x1, zb]]) {
+      const pil = makeBox(0.7, 2.3, 0.7, concrete, true, true);
+      pil.position.set(x, 1.15, z);
+      root.add(pil);
+      const cap = makeBox(0.84, 0.12, 0.84, steel, true, true);
+      cap.position.set(x, 2.36, z);
+      root.add(cap);
+    }
+    // 미닫이 문: 문 폭만큼, 동쪽 기둥에서 동쪽으로 열린 상태 (울타리보다 0.4 m 안쪽)
+    const gw = G.x1 - G.x0 - 0.6, gh = 1.7;
+    const gg = new THREE.Group();
+    gg.name = 'eng2_back_gate_door';
+    for (const y of [0.22, gh]) {
+      const r = makeBox(gw, 0.08, 0.08, steel, true, true);
+      r.position.set(gw / 2, y, 0);
+      gg.add(r);
+    }
+    const nb = Math.round(gw / 0.22);
+    for (let i = 0; i <= nb; i++) {
+      const bar = makeBox(0.045, gh - 0.22, 0.045, steel, true, false);
+      bar.position.set((gw * i) / nb, 0.22 + (gh - 0.22) / 2, 0);
+      gg.add(bar);
+    }
+    for (const xw of [0.25, gw - 0.25]) {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 10), steel);
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(xw, 0.11, 0);
+      gg.add(wheel);
+    }
+    gg.position.set(G.x1 + 0.4, 0, zb + 0.4);
+    gg.rotation.y = ang;
+    root.add(gg);
+    addSign('후문', '#3c5770', 1.1, 0.42, G.x0, 1.75, za - 0.37);
+    // 문 사이 바닥: 뒷마당 포장(x 15까지)을 문 동쪽 기둥까지 이음
+    const zIn = -136.5, zOut = Math.min(za, zb);
+    const pad = makeBox(G.x1 - 15 + 0.4, 0.04, zIn - zOut, new THREE.MeshStandardMaterial({ color: C.lotAsphalt, roughness: 0.95, envMapIntensity: 0.32 }), false, true);
+    pad.position.set((15 + G.x1 + 0.4) / 2, 0.045, (zIn + zOut) / 2);
+    root.add(pad);
+  }
+
+  // 4) 서쪽 풀밭 계단 + 둔덕 + 길
+  {
+    const st = E.stairs, bk = E.bank;
+    const H = st.steps * st.rise;
+    const xTop = st.xFoot - st.steps * st.run;
+    const zc = st.zc;
+    // 둔덕 단면 높이: 계단 발치(xFoot) 0 → 계단 꼭대기(xTop) H → 서쪽 끝(xEnd) 0
+    const tAt = (x) => (x >= xTop ? (H * (st.xFoot - x)) / (st.xFoot - xTop) : Math.max(0, (H * (x - bk.xEnd)) / (xTop - bk.xEnd)));
+    const xs = [st.xFoot];
+    for (let x = xTop; x > bk.xEnd - 0.01; x -= 1.0) xs.push(x);
+    if (xs[xs.length - 1] > bk.xEnd) xs.push(bk.xEnd);
+    const pos = [], idx = [];
+    xs.forEach((x) => {
+      const t = tAt(x), y0 = 0.03;
+      const hw = bk.halfTop + (bk.side * t) / H;
+      pos.push(x, y0, zc - hw, x, t + y0, zc - bk.halfTop, x, t + y0, zc + bk.halfTop, x, y0, zc + hw);
+    });
+    for (let i = 0; i < xs.length - 1; i++) {
+      const a = i * 4, b = (i + 1) * 4;
+      for (let k = 0; k < 3; k++) idx.push(a + k, b + k, a + k + 1, a + k + 1, b + k, b + k + 1);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    const bank = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: C.lawn, roughness: 0.95, envMapIntensity: 0.32, side: THREE.DoubleSide, flatShading: true }));
+    bank.receiveShadow = true;
+    bank.castShadow = true;
+    bank.name = 'eng2_back_stair_bank';
+    root.add(bank);
+    // 계단 (발치 → 서쪽으로 오름)
+    for (let i = 0; i < st.steps; i++) {
+      const h = st.rise * (i + 1);
+      const s1 = makeBox(st.run + 0.02, h, st.width, concrete, true, true);
+      s1.position.set(st.xFoot - st.run * (i + 0.5), h / 2, zc);
+      root.add(s1);
+    }
+    // 계단 옆벽 + 손잡이
+    const sLen = Math.hypot(st.xFoot - xTop, H);
+    const sAng = Math.atan2(H, st.xFoot - xTop);
+    for (const sz of [-1, 1]) {
+      const z = zc + sz * (st.width / 2 + 0.09);
+      const cheek = makeBox(sLen + 0.2, 0.42, 0.18, concrete, true, true);
+      cheek.rotation.z = -sAng;
+      cheek.position.set((st.xFoot + xTop) / 2, H / 2 + 0.12, z);
+      root.add(cheek);
+      const hr = makeBox(sLen + 0.4, 0.05, 0.05, steel, true, false);
+      hr.rotation.z = -sAng;
+      hr.position.set((st.xFoot + xTop) / 2, H / 2 + 0.95, z);
+      root.add(hr);
+      for (const u of [0.08, 0.5, 0.92]) {
+        const px = st.xFoot - (st.xFoot - xTop) * u;
+        const ph = 0.95 - 0.12;
+        const post = makeBox(0.05, ph, 0.05, steel, true, false);
+        post.position.set(px, H * u + 0.33 + ph / 2 - 0.2, z);
+        root.add(post);
+      }
+    }
+    // 둔덕 꼭대기 길 (계단 꼭대기 → 서쪽 끝, 둔덕 경사를 따라 내려감) + 서쪽 큰길 보도까지 평지 길
+    const pp = [], pi = [];
+    const pxs = xs.slice(1);
+    pxs.forEach((x) => {
+      const y = tAt(x) + 0.06;
+      pp.push(x, y, zc - st.width / 2, x, y, zc + st.width / 2);
+    });
+    for (let i = 0; i < pxs.length - 1; i++) {
+      const a = i * 2, b = (i + 1) * 2;
+      pi.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+    const pg = new THREE.BufferGeometry();
+    pg.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3));
+    pg.setIndex(pi);
+    pg.computeVertexNormals();
+    const top = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ color: C.path, roughness: 0.92, envMapIntensity: 0.3, side: THREE.DoubleSide }));
+    top.receiveShadow = true;
+    root.add(top);
+    const flatLen = bk.xEnd - E.pathTo;
+    const fp = makeBox(flatLen, 0.04, st.width, pathMat, false, true);
+    fp.position.set((bk.xEnd + E.pathTo) / 2, 0.05, zc);
+    root.add(fp);
+    // 계단 발치와 뒷마당 사이 작은 포장 (뒷마당 서쪽 끝 x −46 ~ 계단 발치)
+    const pad = makeBox(-46 - st.xFoot + 0.1, 0.04, st.width + 0.6, pathMat, false, true);
+    pad.position.set((-46 + st.xFoot) / 2, 0.05, zc);
+    root.add(pad);
+  }
+
+  // 5) 계단·둔덕·길 자리 나무 빼기 (뽑기가 끝난 뒤라 다른 나무 자리·색은 그대로)
+  for (let i = trees.length - 1; i >= 0; i--) if (pointInPoly(trees[i].x, trees[i].z, E.treeKeep)) trees.splice(i, 1);
+
+  g.add(root);
 }
 
 // 받침판 윤곽 (둥근 모서리 직사각형, 모형 좌표 [x, z] 점 목록)
@@ -4757,6 +5095,64 @@ function buildSiteContext(mats) {
 // 전체 캠퍼스 모형 조립 + grow 애니메이션 상태 핸들 반환
 // ───────────────────────────────────────────────────────────────────────────
 
+/**
+ * 19차(2026-12-12): 제2공학관 북면 바깥 엘리베이터 탑 한 층 분량
+ * 탑 몸체(외벽 회베이지) + 층 띠 + 북면 세로 유리 띠(2층 이상) / 1층은 북면 유리 출입문과 작은 차양
+ * 좌표는 건물 중심 기준(북쪽 = −Z), 북면 = −depth/2
+ */
+function buildBackElevatorFloor(bData, floorIdx, floorH, mats) {
+  const e = bData.backElevator;
+  const g = new THREE.Group();
+  g.name = 'back_elevator_floor';
+  const wallMat = mats.getWallMat(CAMPUS_PALETTE.wallTower);
+  const zN = -bData.depth / 2 - e.depth;
+  const zc = -bData.depth / 2 - e.depth / 2;
+  const body = makeBox(e.width, floorH, e.depth, wallMat, true, true);
+  body.position.set(e.offsetX, floorH / 2, zc);
+  g.add(body);
+  const band = makeBox(e.width + 0.1, 0.16, e.depth + 0.05, mats.parapetCap, true, true);
+  band.position.set(e.offsetX, floorH - 0.08, zc - 0.025);
+  g.add(band);
+  if (floorIdx === 0) {
+    const doorW = 1.8, doorH = 2.4;
+    const frame = makeBox(doorW + 0.24, doorH + 0.12, 0.1, mats.windowFrame, false, true);
+    frame.position.set(e.offsetX, (doorH + 0.12) / 2, zN - 0.03);
+    g.add(frame);
+    const door = makeBox(doorW, doorH, 0.1, mats.windowTopGlass, false, false);
+    door.position.set(e.offsetX, doorH / 2, zN - 0.06);
+    g.add(door);
+    const mid = makeBox(0.05, doorH, 0.12, mats.windowFrame, false, false);
+    mid.position.set(e.offsetX, doorH / 2, zN - 0.08);
+    g.add(mid);
+    const canopy = makeBox(e.width + 0.4, 0.14, 1.2, mats.parapetCap, true, true);
+    canopy.position.set(e.offsetX, doorH + 0.45, zN - 0.6);
+    g.add(canopy);
+  } else {
+    const glassH = floorH - 0.55;
+    const strip = makeBox(1.5, glassH, 0.1, mats.glassTower, false, false);
+    strip.position.set(e.offsetX, 0.2 + glassH / 2, zN - 0.04);
+    g.add(strip);
+  }
+  return g;
+}
+
+/** 19차: 엘리베이터 탑 꼭대기 기계실 (파라펫보다 capAbove만큼 높음) */
+function buildBackElevatorTop(bData, mats) {
+  const e = bData.backElevator;
+  const g = new THREE.Group();
+  g.name = 'back_elevator_top';
+  const wallMat = mats.getWallMat(CAMPUS_PALETTE.wallTower);
+  const h = (bData.parapetHeight || 1.0) + e.capAbove;
+  const zc = -bData.depth / 2 - e.depth / 2;
+  const box = makeBox(e.width, h, e.depth, wallMat, true, true);
+  box.position.set(e.offsetX, h / 2, zc);
+  g.add(box);
+  const cap = makeBox(e.width + 0.14, 0.12, e.depth + 0.14, mats.parapetCap, true, true);
+  cap.position.set(e.offsetX, h + 0.06, zc);
+  g.add(cap);
+  return g;
+}
+
 export function buildCampus() {
   const mats = createMaterials();
   const root = new THREE.Group();
@@ -4778,6 +5174,8 @@ export function buildCampus() {
     for (let f = 0; f < bData.floors; f++) {
       const fh = bData.floorHeights[f];
       const fg = buildFloorGroup(bData, f, fh, mats);
+      // 19차: 북면 바깥 엘리베이터 탑 한 층 분량 (층 그룹 안에 넣어 S08 층 쌓기 때 층과 함께 내려옴)
+      if (bData.backElevator) fg.add(buildBackElevatorFloor(bData, f, fh, mats));
       fg.position.y = yCursor;
       bGroup.add(fg);
       floorGroups.push({ group: fg, baseY: yCursor, height: fh, floorNumber: f + 1 });
@@ -4804,6 +5202,8 @@ export function buildCampus() {
     bGroup.add(roofGroup);
     // 12차: 벽 위 끝 글자 간판은 지붕 그룹에 붙여 층 쌓기·S08에서 맨 위층과 함께 움직이게 함
     if (bData.wallSign) roofGroup.add(buildWallSign(bData, mats));
+    // 19차: 엘리베이터 탑 꼭대기 기계실 (지붕 그룹에 붙여 맨 위층과 함께 움직임)
+    if (bData.backElevator) roofGroup.add(buildBackElevatorTop(bData, mats));
 
     // 11차: 산학협력관 옥상 계단실 탑·간판 틀
     if (bData.facadeStyle === 'iacf') {
