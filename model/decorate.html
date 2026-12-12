@@ -130,6 +130,13 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--orange); ou
 .zoneBtn img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 6px; background: #e6e9ee; }
 .zoneBtn[aria-pressed="true"], .poseBtn[aria-pressed="true"] { border-color: var(--season, var(--orange)); background: color-mix(in srgb, var(--season, var(--orange)) 10%, #fff); font-weight: 700; }
 .poseViews { grid-template-columns: repeat(4, 1fr); }
+.poseViews .btn:disabled { opacity: 0.4; cursor: default; }
+/* 주인공 고르기 줄(2026-12-12): 가로로 넘겨 보는 썸네일 */
+.heroHead { margin-top: -4px; }
+.heroList { display: flex; gap: 5px; overflow-x: auto; padding: 2px 2px 6px; scroll-snap-type: x proximity; }
+.heroBtn { flex: 0 0 66px; scroll-snap-align: start; }
+.heroList .heroBtn img { aspect-ratio: 1; }
+.heroList .heroBtn span { font-size: 11px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .poseList { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; max-height: 260px; overflow-y: auto; padding: 2px; }
 .poseBtn img { width: 100%; aspect-ratio: 3 / 4; object-fit: contain; background: #f3f4f7; border-radius: 6px; }
 .poseBtn span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -341,6 +348,8 @@ body[data-night="true"] #hint { background: rgba(20, 30, 56, 0.8); color: #dfe6f
       <div id="zoneList" class="zoneList" role="group" aria-label="포토존"></div>
       <button id="blockBtn" type="button" class="btn blockBtn" aria-pressed="true" title="카메라와 찍는 건물 사이 바닥 장식을 사진에서만 잠시 뺌(건물에 붙인 장식은 그대로)">앞을 가리는 장식 빼기</button>
       <p class="cardGroup">2 포즈·표정</p>
+      <p class="cardNote heroHead">주인공 · 내 사진 없이 고르기</p>
+      <div id="heroList" class="heroList" role="group" aria-label="주인공"></div>
       <div id="poseViews" class="cardLayouts poseViews" role="group" aria-label="캐릭터 방향"></div>
       <div id="poseList" class="poseList" role="group" aria-label="포즈"></div>
       <div class="cardLayouts sideRow" role="group" aria-label="캐릭터 위치">

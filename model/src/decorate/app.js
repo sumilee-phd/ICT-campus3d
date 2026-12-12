@@ -1926,7 +1926,18 @@ const PHOTO_ZONES = [
   { key: 'union', label: '학생회관', side: 'right', desc: '학생회관 동면', title: '운동장에서 본 학생회관', pose: eyeZone({ pos: [-30, 2.6, -44], look: [-69, -75], fovH: 52, top: 27 }) },
 ];
 const ZONE_BY_KEY = Object.fromEntries(PHOTO_ZONES.map((z) => [z.key, z]));
-const POSE_BY_KEY = Object.fromEntries(CHIBI_POSES.map((p) => [p.key, p]));
+// 주인공 고르기(2026-12-12 운영자 「사진을 찍기 싫어하는 학생에게는 캐릭터 선택」 → 「둘 다」): 기본 캐릭터 + 학생 캐릭터(그림을 받으면) + 동물 12종.
+// 포즈 키 하나로 주인공이 정해짐(hero). 학생 캐릭터는 CHIBI_POSES 항목에 hero: 'student1' 같은 이름을 붙이면 따로 묶이고 HERO_LABELS의 이름으로 나옴
+// (그림 기준 학생캐릭터_그림_제작기준_20261212.md). 동물 주인공은 함께 찍는 동물 그림(4방향 + 추가 포즈)을 캐릭터 크기로 씀(fh 그대로, 함께 찍을 때만 × ANIMAL_SIZE)
+const HERO_LABELS = { chibi: '기본 캐릭터' };
+const heroOf = (p) => p?.hero || 'chibi';
+const ANIMAL_HERO_POSES = ANIMAL_POSES.map((a) => ({
+  key: `hero_${a.key}`, hero: `animal:${a.animal}`, animal: a.animal, season: null, pose: a.pose || 'stand',
+  label: a.pose === 'capthrow' ? '학사모 던지기' : '기본 자세', view: a.view, body: 'full', file: a.file,
+  w: a.w, h: a.h, fh: a.fh, lift: 0, fx: a.fx, fw: a.fw,
+}));
+const ALL_POSES = [...CHIBI_POSES, ...ANIMAL_HERO_POSES];
+const POSE_BY_KEY = Object.fromEntries(ALL_POSES.map((p) => [p.key, p]));
 const PHOTO_SIDES = ['left', 'center', 'right'];
 // 방향 버튼: 2026-12-12 운영자 64장 묶음(16포즈 × 앞·뒤·옆 90도·옆 270도)부터 오른쪽·왼쪽을 보는 옆모습 추가(diag·side는 4 × 2 시트용)
 const CHIBI_VIEWS = [['front', '앞모습'], ['left', '왼쪽 옆모습'], ['right', '오른쪽 옆모습'], ['diag', '비스듬히'], ['side', '옆모습'], ['back', '뒷모습']].filter(([v]) => CHIBI_POSES.some((p) => p.view === v));
@@ -2024,11 +2035,12 @@ function ictOrder() {
 }
 const animalLabel = (name) => ANIMAL_POSES.find((p) => p.animal === name)?.label || name;
 // pose = 캐릭터 포즈 키: 같은 포즈 그림(추가 포즈, 예: 학사모 던지기 부엉이·안테나 토끼)이 있는 정보통신 동물을 먼저 뽑음
-function npcPicks(set, n, pose = null) {
+// exclude = 주인공으로 고른 동물(같은 동물이 함께 찍히지 않게)
+function npcPicks(set, n, pose = null, exclude = null) {
   const own = ANIMAL_POSES.find((p) => !p.pose && p.season === season)?.animal;
   const has = (a) => (pose && ANIMAL_POSES.some((p) => p.animal === a && p.pose === pose) ? 1 : 0);
   const ict = pose ? [...ictOrder()].sort((a, b) => has(b) - has(a)) : ictOrder();
-  const list = set === 'ict' ? ict : [own, ...ict].filter(Boolean);
+  const list = (set === 'ict' ? ict : [own, ...ict].filter(Boolean)).filter((a) => a !== exclude);
   return list.slice(0, Math.max(0, Math.min(NPC_MAX, n | 0)));
 }
 // 동물 그림은 처음 쓸 때 4방향을 한 번에 불러 둠
@@ -2651,7 +2663,7 @@ function cardChibi() {
     return null;
   }
   const zone = cardPrefs.view === 'photo' ? ZONE_BY_KEY[cardPrefs.photo.zone] : null;
-  const npcs = zone ? npcPicks(npcSetKey(), npcCount(), meta.pose) : [];   // 함께 찍는 동물(이름)
+  const npcs = zone ? npcPicks(npcSetKey(), npcCount(), meta.pose, meta.animal) : [];   // 함께 찍는 동물(이름)
   if (npcs.length && !animalReady(npcs)) animalImages(npcs).then(() => { if ($('cardDlg').open && cardPrefs.view === 'photo') drawCard(); });
   return { meta, img, side: cardPrefs.photo.side || 'right', flip: !!cardPrefs.photo.flip, zone, npcs };
 }
@@ -2674,16 +2686,34 @@ function npcCount() {
 function npcSetKey() {
   return NPC_SETS[PP.npcSet] ? PP.npcSet : NPC_SETS[ZONE_BY_KEY[PP.zone]?.npc?.set] ? ZONE_BY_KEY[PP.zone].npc.set : 'season';
 }
-const npcNow = () => npcPicks(npcSetKey(), npcCount(), photoPose()?.pose);
+const npcNow = () => npcPicks(npcSetKey(), npcCount(), photoPose()?.pose, photoPose()?.animal);
 
 // 포즈 순서: 지금 시즌 포즈 → 모든 시즌용(인사하기 등) → 다른 시즌(시즌 순서대로)
-function posesFor(view) {
+// 주인공 목록: 기본 캐릭터 → 학생 캐릭터(CHIBI_POSES의 hero 이름 순서) → 지금 시즌 동물 → 정보통신 동물 → 다른 시즌 동물
+function heroList() {
+  const out = [{ key: 'chibi', label: HERO_LABELS.chibi }];
+  for (const p of CHIBI_POSES) if (p.hero && !out.some((h) => h.key === p.hero)) out.push({ key: p.hero, label: HERO_LABELS[p.hero] || p.hero });
+  const animals = [];
+  for (const a of ANIMAL_POSES) if (!a.pose && !animals.some((x) => x.animal === a.animal)) animals.push(a);
+  const rank = (a) => (a.season === season ? 0 : a.season === 'ict' ? 1 : 2);
+  animals.sort((a, b) => rank(a) - rank(b));
+  for (const a of animals) out.push({ key: `animal:${a.animal}`, label: a.label, animal: a.animal });
+  return out;
+}
+function currentHero() {
+  const p = POSE_BY_KEY[PP.pose];
+  if (p) return heroOf(p);
+  return ALL_POSES.some((x) => heroOf(x) === PP.hero) ? PP.hero : 'chibi';
+}
+function posesFor(view, hero = currentHero()) {
   const order = (p) => (p.season === season ? 0 : p.season == null ? 1 : 2 + SEASONS.findIndex((x) => x.key === p.season));
-  return CHIBI_POSES.filter((p) => p.view === view).sort((a, b) => order(a) - order(b));
+  return ALL_POSES.filter((p) => heroOf(p) === hero && p.view === view).sort((a, b) => order(a) - order(b));
 }
-function defaultPose(view) {
-  return posesFor(view)[0] || CHIBI_POSES[0] || null;
+function defaultPose(view, hero = currentHero()) {
+  return posesFor(view, hero)[0] || posesFor('front', hero)[0] || CHIBI_POSES[0] || null;
 }
+// 사진 아래 상태 줄의 이름(동물 주인공은 동물 이름까지)
+const poseName = (m) => (m?.animal ? `${animalLabel(m.animal)} ${m.label}` : m?.label || '');
 function photoPose() {
   return POSE_BY_KEY[PP.pose] || defaultPose(photoState.view);
 }
@@ -2716,10 +2746,48 @@ function renderZoneThumbs() {
       PP.npc = z.npc?.n ?? 0;
       PP.npcSet = z.npc?.set ?? 'season';
       // 학사모처럼 자리에 맞는 포즈가 있으면 그 포즈로(같은 방향 그림 중). preferAll이 없으면 그 포즈의 시즌일 때만(간판 앞 졸업장은 졸업 시즌만)
-      const pref = z.prefer && CHIBI_POSES.find((p) => p.pose === z.prefer && p.view === photoState.view && (z.preferAll || p.season === season));
+      const pref = z.prefer && posesFor(photoState.view).find((p) => p.pose === z.prefer && (z.preferAll || p.season === season));
       if (pref) PP.pose = pref.key;
       saveCardPrefs();
       photoState.final = null;
+      syncPhotoUI();
+      drawPhotoPreview();
+      setPhotoStep(2);
+    });
+    box.append(b);
+  }
+}
+
+// 주인공 고르기 줄: 앞모습 그림 썸네일. 바꾸면 같은 방향·같은 포즈 그림이 있으면 그것, 없으면 그 방향 첫 포즈
+function renderHeroList() {
+  const box = $('heroList');
+  box.replaceChildren();
+  for (const h of heroList()) {
+    const thumb = defaultPose('front', h.key);
+    if (!thumb) continue;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'poseBtn heroBtn';
+    b.dataset.hero = h.key;
+    b.title = h.label;
+    b.setAttribute('aria-pressed', String(h.key === currentHero()));
+    const img = document.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.src = assetUrl((h.key === 'chibi' && POSE_BY_KEY.wave?.file) || thumb.file);
+    const span = document.createElement('span');
+    span.textContent = h.label;
+    b.append(img, span);
+    b.addEventListener('click', () => {
+      if (h.key === currentHero()) return;
+      const cur = photoPose();
+      PP.hero = h.key;
+      if (!posesFor(photoState.view, h.key).length) photoState.view = 'front';
+      const same = cur && posesFor(photoState.view, h.key).find((p) => p.pose === cur.pose && p.season === cur.season);
+      PP.pose = (same || defaultPose(photoState.view, h.key))?.key;
+      saveCardPrefs();
+      photoState.final = null;
+      renderPoseList();
       syncPhotoUI();
       drawPhotoPreview();
       setPhotoStep(2);
@@ -2762,7 +2830,11 @@ function renderPoseList() {
 function syncPhotoUI() {
   document.querySelectorAll('#zoneList [data-zone]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.zone === PP.zone)));
   document.querySelectorAll('#poseList [data-pose]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pose === photoPose()?.key)));
-  document.querySelectorAll('#photoDlg [data-pview]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pview === photoState.view)));
+  document.querySelectorAll('#heroList [data-hero]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hero === currentHero())));
+  document.querySelectorAll('#photoDlg [data-pview]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.pview === photoState.view));
+    b.disabled = !posesFor(b.dataset.pview).length;   // 그 주인공에 없는 방향
+  });
   document.querySelectorAll('#photoDlg [data-pside]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pside === PP.side)));
   $('flipBtn').setAttribute('aria-pressed', String(!!PP.flip));
   document.querySelectorAll('#photoDlg [data-npc]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.npc) === npcCount())));
@@ -2874,7 +2946,7 @@ function shutterSound() {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // 3·2·1 촬영(2026-12-12 보강): 누른 순간의 포토존·포즈·위치·동물로 찍고, 3·2·1 동안 설정 칸을 잠금.
 // 창을 닫으면(Esc·바깥 누르기 포함) 촬영을 멈춤. 캐릭터 그림을 못 불러오면 빈 사진을 만들지 않고 알림
-const PHOTO_LOCK = '#zoneList, #blockBtn, #poseViews, #poseList, #photoDlg .sideRow, #photoDlg .npcRow';
+const PHOTO_LOCK = '#zoneList, #blockBtn, #heroList, #poseViews, #poseList, #photoDlg .sideRow, #photoDlg .npcRow';
 function setPhotoLock(on) {
   document.querySelectorAll(PHOTO_LOCK).forEach((el) => { el.inert = on; el.classList.toggle('locked', on); });
 }
@@ -2903,7 +2975,7 @@ async function shootPhoto() {
   if (!alive()) return;
   if (shot.meta && !img) {
     stopShot();
-    $('photoStatus').textContent = `캐릭터 그림(${shot.meta.label}) 불러오기 실패 · 인터넷 연결 확인 후 3·2·1 촬영을 다시 누르면 다시 불러옴`;
+    $('photoStatus').textContent = `캐릭터 그림(${poseName(shot.meta)}) 불러오기 실패 · 인터넷 연결 확인 후 3·2·1 촬영을 다시 누르면 다시 불러옴`;
     return;
   }
   await drawPhotoPreview();
@@ -2934,7 +3006,7 @@ async function shootPhoto() {
   setPhotoLock(false);
   $('shootBtn').disabled = false;
   syncPhotoUI();
-  $('photoStatus').textContent = `${shot.zone.label} · ${shot.meta?.label || ''} 촬영 완료 · ${PHOTO_W} × ${PHOTO_H}`;
+  $('photoStatus').textContent = `${shot.zone.label} · ${poseName(shot.meta)} 촬영 완료 · ${PHOTO_W} × ${PHOTO_H}`;
 }
 
 function savePhotoShot() {
@@ -2970,6 +3042,7 @@ function openPhoto() {
   saveCardPrefs();
   $('photoDlg').showModal();
   renderZoneThumbs();
+  renderHeroList();
   renderPoseList();
   syncPhotoUI();
   setPhotoStep(1);
@@ -2988,7 +3061,7 @@ function openPhoto() {
       photoState.view = v;
       const cur = POSE_BY_KEY[PP.pose];
       // 같은 포즈의 다른 방향 그림이 있으면 그것으로, 없으면 그 방향 첫 포즈
-      const same = cur && CHIBI_POSES.find((p) => p.view === v && p.season === cur.season && p.pose === cur.pose);
+      const same = cur && posesFor(v, heroOf(cur)).find((p) => p.season === cur.season && p.pose === cur.pose);
       PP.pose = (same || defaultPose(v))?.key;
       saveCardPrefs();
       photoState.final = null;
@@ -3189,7 +3262,7 @@ window.__renderFrame = (n) => {
 window.__grab = () => renderer.domElement.toDataURL('image/png');
 
 // 확인·디버그용 손잡이
-window.__decorate = { photoState, PHOTO_ZONES, eyeZone, ANIMAL_POSES, npcNow, npcPicks, animalImages, drawPeopleForTest: drawPeople, captureScene, composePhoto, drawChibiForTest: drawChibi, CHIBI_POSES, openPhoto, shootPhoto, flatTreeCount, state, drops, dusts, cardPrefs, drawCard, openCard, get soundOn() { return soundOn; }, get audioState() { return audioCtx ? audioCtx.state : 'none'; }, applyPreset, setTool, select, setView, pickSurface, place, objects, camera, controls, renderer, scene, renderScene, applyEffects, setSeason, get season() { return season; }, PRESETS };
+window.__decorate = { photoState, PHOTO_ZONES, eyeZone, ANIMAL_POSES, npcNow, npcPicks, animalImages, drawPeopleForTest: drawPeople, captureScene, composePhoto, drawChibiForTest: drawChibi, CHIBI_POSES, ALL_POSES, heroList, currentHero, openPhoto, shootPhoto, flatTreeCount, state, drops, dusts, cardPrefs, drawCard, openCard, get soundOn() { return soundOn; }, get audioState() { return audioCtx ? audioCtx.state : 'none'; }, applyPreset, setTool, select, setView, pickSurface, place, objects, camera, controls, renderer, scene, renderScene, applyEffects, setSeason, get season() { return season; }, PRESETS };
 // 포토존 바로 열기(2026-12-12): 주소 끝에 &zone=capfield처럼 포토존 이름을 붙이면 그 포토존을 고른 채로 사진찍기 창이 열림
 // (현장 QR 안내판용. 이름: sign 대학본부 간판·arch 제1공학관 아치탑·stands 남쪽 관람석 계단·capfield 운동장 학사모·
 //  eastwalk 동쪽 가로수길·field 운동장·iacf 산학협력관·union 학생회관)
