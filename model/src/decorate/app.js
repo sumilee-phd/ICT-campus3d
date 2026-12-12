@@ -1903,7 +1903,8 @@ const PHOTO_ZONES = [
   // 02 제1공학관 중앙 아치탑: 「아치 창과 출입구의 대칭, 중앙 깃대가 머리와 겹치지 않게」. 운동장 가운데에서 정남쪽 아치탑(x −12.75) 대칭축, 캐릭터는 가운데.
   //   시험 촬영: 지도 자리(z −72)·눈높이 2.6 m는 학사모가 아치 창 3개를 가림 → 6 m 앞·눈높이 1.6 m·탑 꼭대기를 화면 위 끝에 붙여 아치 창이 머리 위로.
   //   졸업·입학 배치의 가운데 깃발(−12, −14.6, 기둥 9.2 m)은 이 거리에서 깃발이 캐릭터 가슴 높이라 몸 뒤에 가려지고 머리 위로 솟지 않음
-  { key: 'arch', label: '제1공학관 아치탑', side: 'center', desc: '정면 기념사진 · 아치 창과 출입구 대칭, 깃대와 머리 겹침 없음', title: '운동장 가운데에서 본 제1공학관 중앙 아치탑(지도 02)',
+  //   2026-12-12 운영자 「제1공학관 꽃다발」: 꽃다발 포즈(입학 시즌 그림)를 시즌과 상관없이 먼저 고름(preferAll). 그 방향 그림이 없는 주인공(동물)은 그대로
+  { key: 'arch', label: '제1공학관 아치탑', side: 'center', prefer: 'bouquet', preferAll: true, desc: '정면 기념사진 · 아치 창과 출입구 대칭, 깃대와 머리 겹침 없음', title: '운동장 가운데에서 본 제1공학관 중앙 아치탑(지도 02)',
     pose: eyeZone({ pos: [-12.75, 1.6, -66], look: [-12.75, -9], fovH: 42, top: 24, low: -0.06, subj: { dist: 56, halfW: 9 } }) },
   // 03 남쪽 관람석 계단: 「낮은 계단이므로 가까이 접근해 인물과 표정을 크게」. 관람석(높이 0.1 m × 5단) 앞 8 m(z −31)로 다가가 캐릭터 1.2배,
   //   계단 띠가 캐릭터 뒤 화면 아래쪽에, 위는 제1공학관 서쪽 동 창(건물 위 끝은 잘림)
@@ -1916,7 +1917,8 @@ const PHOTO_ZONES = [
   // 05 동쪽 가로수길: 「북쪽을 바라보며 걷거나 뒤돌아보는 사진, 길의 깊이를 살리고 전경 나무와 차도 비중을 줄임」
   //   가로수(도로 서쪽 가장자리, 6.6 m 간격, 가지 아래 끝이 눈높이 근처)는 인도에서는 바로 앞 1그루가 화면 위 절반을 덮음 → 차도 가운데(53.2, −36)에서
   //   가로수 줄과 4.7 m 떨어져 서고, 산학협력관 쪽으로 조금 왼쪽을 봄(차도·학교 밖 둔덕 비중 축소). 인도와 경계석 줄이 화면 가운데로 모여 길의 깊이
-  { key: 'eastwalk', label: '동쪽 가로수길', side: 'left', at: { left: 0.3 }, npc: { n: 2, set: 'season' }, desc: '가족·친구 동행 · 길의 깊이, 전경 나무와 차도 비중 축소', title: '동쪽 길에서 북쪽으로 본 가로수길과 산학협력관(지도 05)',
+  //   2026-12-12 운영자 「가로수길 꽃잎 효과」: fx 'petal' = 사진 위 날리는 꽃잎(drawPetals)
+  { key: 'eastwalk', label: '동쪽 가로수길', side: 'left', at: { left: 0.3 }, npc: { n: 2, set: 'season' }, fx: 'petal', desc: '가족·친구 동행 · 길의 깊이, 전경 나무와 차도 비중 축소', title: '동쪽 길에서 북쪽으로 본 가로수길과 산학협력관(지도 05)',
     pose: eyeZone({ pos: [53.2, 1.8, -36], look: [36, -105], fovH: 40, top: 30, hz: 0.46, subj: { dist: 20, halfW: 4 } }) },
   // 운동장 북쪽에서 남쪽 줄(제1공학관~대학본부) 전체
   { key: 'field', label: '운동장', side: 'right', desc: '남쪽 건물 줄 전체', title: '운동장에서 본 제1공학관~대학본부 건물 줄', pose: eyeZone({ pos: [2, 2.6, -94], look: [2, 0], fovH: 60, top: 30 }) },
@@ -2405,7 +2407,7 @@ function drawCard() {
     withChibi.height = shot.height;
     const wg = withChibi.getContext('2d');
     wg.drawImage(shot, 0, 0);
-    drawPeople(wg, { x: 0, y: 0, w: shot.width, h: shot.height }, chibi, chibi.npcs);
+    drawPeopleFx(wg, { x: 0, y: 0, w: shot.width, h: shot.height }, chibi, chibi.npcs);   // 가로수길 꽃잎도 사진과 같게
     shot = withChibi;
   }
   const g = c.getContext('2d');
@@ -2855,6 +2857,63 @@ function setPhotoStep(n) {
   });
 }
 
+// 포토존 날리는 꽃잎(2026-12-12, 포토존 fx: 'petal'). 씨앗이 같아 미리보기(가로 900)와 촬영본(1800)의 꽃잎 자리가 같음.
+// 뒤쪽 꽃잎(작고 조금 옅음)은 인물보다 먼저, 앞쪽 꽃잎(큼)은 인물 위에 그리되 인물 상자 위 45 %(얼굴 쪽)는 비움
+const ZONE_FX_LABEL = { petal: '꽃잎 날림' };
+const PETAL_COLS = ['#f9c5d5', '#f6b0c6', '#ffd6e3', '#fff0f5'];
+const PETAL_FIELD = (() => {
+  const rnd = mulberry(1212);
+  return Array.from({ length: 96 }, () => {
+    const front = rnd() < 0.28;
+    return {
+      x: rnd(), y: rnd() * 0.96, front,
+      r: front ? 0.012 + rnd() * 0.008 : 0.0045 + rnd() * 0.0055,
+      rot: rnd() * Math.PI * 2, tilt: 0.35 + rnd() * 0.65,
+      col: PETAL_COLS[Math.floor(rnd() * PETAL_COLS.length)], a: front ? 0.95 : 0.65 + rnd() * 0.25,
+    };
+  });
+})();
+function drawPetal(g, x, y, r, p) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(p.rot);
+  g.scale(p.tilt, 1);   // 비스듬히 보이는 꽃잎
+  g.globalAlpha = p.a;
+  g.shadowColor = 'rgba(150, 60, 90, 0.22)';
+  g.shadowBlur = r * 0.5;
+  g.shadowOffsetY = r * 0.15;
+  const gr = g.createLinearGradient(0, r, 0, -r);
+  gr.addColorStop(0, '#ef9fb8');
+  gr.addColorStop(0.55, p.col);
+  gr.addColorStop(1, p.col);
+  g.fillStyle = gr;
+  // 벚꽃잎: 아래가 좁고 위 끝 가운데가 살짝 파인 모양
+  g.beginPath();
+  g.moveTo(0, r);
+  g.bezierCurveTo(-r * 0.9, r * 0.3, -r * 0.78, -r * 0.88, -r * 0.2, -r * 0.95);
+  g.lineTo(0, -r * 0.72);
+  g.lineTo(r * 0.2, -r * 0.95);
+  g.bezierCurveTo(r * 0.78, -r * 0.88, r * 0.9, r * 0.3, 0, r);
+  g.fill();
+  g.restore();
+}
+function drawPetals(g, rect, layer, boxes = []) {
+  for (const p of PETAL_FIELD) {
+    if (p.front !== (layer === 'front')) continue;
+    const x = rect.x + p.x * rect.w, y = rect.y + p.y * rect.h, r = p.r * rect.h;
+    if (p.front && boxes.some((b) => x > b.x - r && x < b.x + b.w + r && y > b.y - r && y < b.y + b.h * 0.45 + r)) continue;
+    drawPetal(g, x, y, r, p);
+  }
+}
+// 포토존 효과를 넣어 인물 그리기: 뒤쪽 효과 → 인물 → 앞쪽 효과
+function drawPeopleFx(g, rect, main, npcs) {
+  const fx = main.zone?.fx;
+  if (fx === 'petal') drawPetals(g, rect, 'back');
+  const out = drawPeople(g, rect, main, npcs);
+  if (fx === 'petal') drawPetals(g, rect, 'front', [out.main, ...out.npcs]);
+  return out;
+}
+
 // 미리보기: 포토존 그림(가로 900) 위에 캐릭터. 촬영하면 1800 × 1200으로 다시 그림
 async function drawPhotoPreview() {
   const c = $('photoCanvas');
@@ -2866,8 +2925,9 @@ async function drawPhotoPreview() {
   const zone = ZONE_BY_KEY[PP.zone];
   const bg = zoneBg(zone, 900, 600);
   g.drawImage(bg, 0, 0, c.width, c.height);
+  if (zone.fx === 'petal') drawPetals(g, { x: 0, y: 0, w: c.width, h: c.height }, 'back');
   const n = npcCount();
-  $('photoStatus').textContent = `${zone.label} · ${zone.desc}` + (n ? ` · ${NPC_SETS[npcSetKey()].label} ${n}마리 함께(${npcNow().map(animalLabel).join('·')})` : '') + (bg.hiddenCount ? ` · 앞을 가리는 장식 ${bg.hiddenCount}개 빼고 촬영` : '');
+  $('photoStatus').textContent = `${zone.label} · ${zone.desc}` + (ZONE_FX_LABEL[zone.fx] ? ` · ${ZONE_FX_LABEL[zone.fx]}` : '') + (n ? ` · ${NPC_SETS[npcSetKey()].label} ${n}마리 함께(${npcNow().map(animalLabel).join('·')})` : '') + (bg.hiddenCount ? ` · 앞을 가리는 장식 ${bg.hiddenCount}개 빼고 촬영` : '');
   const meta = photoPose();
   if (!meta) return;
   const tok = ++photoState.tok;
@@ -2876,7 +2936,7 @@ async function drawPhotoPreview() {
   await animalImages(npcs);
   if (!img || photoState.final || tok !== photoState.tok || meta !== photoPose() || zone !== ZONE_BY_KEY[PP.zone]) return;
   g.drawImage(bg, 0, 0, c.width, c.height);   // 기다리는 사이 다른 그리기가 끼었으면 바탕부터 다시
-  drawPeople(g, { x: 0, y: 0, w: c.width, h: c.height }, { img, meta, side: PP.side, flip: !!PP.flip, zone }, npcs);
+  drawPeopleFx(g, { x: 0, y: 0, w: c.width, h: c.height }, { img, meta, side: PP.side, flip: !!PP.flip, zone }, npcs);
 }
 
 // shot: 3·2·1을 누른 순간의 설정(포토존·포즈·위치·좌우 반전·동물). 없으면 지금 설정(확인기 zone_final.mjs)
@@ -2891,7 +2951,7 @@ async function composePhoto(shot = null) {
   g.drawImage(bg, 0, 0);
   const img = meta ? await chibiImage(meta) : null;
   await animalImages(npcs);
-  if (img) drawPeople(g, { x: 0, y: 0, w: PHOTO_W, h: PHOTO_H }, { img, meta, side: s.side, flip: s.flip, zone }, npcs);
+  if (img) drawPeopleFx(g, { x: 0, y: 0, w: PHOTO_W, h: PHOTO_H }, { img, meta, side: s.side, flip: s.flip, zone }, npcs);
   // 학교 로고: 캐릭터와 겹치지 않는 위쪽 구석
   // 간판처럼 위쪽 구석에 찍는 대상이 있는 포토존은 zone.logo로 로고 구석을 고정
   const lx = s.side === 'left' ? 'right' : 'left';
