@@ -28,6 +28,8 @@
       left: 16px;
       bottom: 16px;
       display: flex;
+      flex-wrap: wrap;
+      max-width: calc(100vw - 32px);
       gap: 6px;
       padding: 6px;
       background: rgba(255, 255, 255, 0.84);
@@ -43,11 +45,33 @@
       border: none;
       background: transparent;
       color: #3a3f45;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 10px;
+      font: 600 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+      padding: 8px 12px;
       border-radius: 7px;
       cursor: pointer;
+      white-space: nowrap;
+    }
+    #hud button:focus-visible {
+      outline: 2px solid #2c3f4e;
+      outline-offset: 1px;
+    }
+    /* 2026-12-12: 좁은 화면에서는 아래쪽 가로 전체에 2줄(3개씩)로 놓아 화면 밖으로 넘치지 않게 함 */
+    @media (max-width: 640px) {
+      #hud {
+        left: 12px;
+        right: 12px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+      }
+      #hud[hidden] {
+        display: none;
+      }
+      #hud button {
+        min-height: 40px;
+        padding: 8px 4px;
+      }
     }
     #hud button:hover {
       background: rgba(0, 0, 0, 0.06);
@@ -68,13 +92,13 @@
 </head>
 <body>
   <canvas id="viewport"></canvas>
-  <div id="hud" hidden>
-    <button type="button" data-view="hero">Hero</button>
-    <button type="button" data-view="north">North</button>
-    <button type="button" data-view="top">Top</button>
-    <button type="button" data-view="east">East</button>
-    <button type="button" data-view="campus">Campus</button>
-    <button type="button" data-view="campustop">CampusTop</button>
+  <div id="hud" hidden role="group" aria-label="시점">
+    <button type="button" data-view="hero" title="북동쪽 위에서 본 대학본부·제1공학관">대학본부</button>
+    <button type="button" data-view="north" title="북쪽 운동장 위에서 남쪽을 본 모습">북쪽</button>
+    <button type="button" data-view="east" title="동쪽에서 대학본부 쪽을 본 모습">동쪽</button>
+    <button type="button" data-view="top" title="남쪽 건물 줄을 바로 위에서 본 모습">남쪽 건물</button>
+    <button type="button" data-view="campus" title="동쪽 위에서 본 캠퍼스 전체">조감</button>
+    <button type="button" data-view="campustop" title="캠퍼스 전체를 바로 위에서 본 모습">위에서</button>
   </div>
   <script type="module" src="./src/main.js"></script>
 </body>
