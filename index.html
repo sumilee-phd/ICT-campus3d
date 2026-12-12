@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICT폴리텍대학 캠퍼스 3D 시뮬레이터</title>
+<meta name="description" content="ICT폴리텍대학 캠퍼스 건물 7개 동과 주변 경관의 3D 조감 모형. 증축 전후 비교, 시즌 꾸미기, 포토존 기념 사진, 엽서 카드.">
+<meta name="claude:search" content="ICT폴리텍대학 캠퍼스를 밝은 건축 모형판으로 보여 주는 3D 시뮬레이터 소개 페이지입니다. 받침판 위 캠퍼스 조감 그림에 건물별 층수 이름표, 증축 전후 비교 슬라이더, 시즌 꾸미기 낮·밤 화면, 포토존 기념 사진과 카드 예시가 있습니다. 건축 모형 쇼룸, 캠퍼스 투어 소개 페이지와 비슷합니다.">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon_180.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ICT폴리텍대학 캠퍼스 3D 시뮬레이터">
+<meta property="og:description" content="캠퍼스 건물 7개 동과 주변 경관의 3D 조감 모형. 증축 전후 비교, 시즌 꾸미기, 포토존 기념 사진.">
+<meta property="og:url" content="https://sumilee-phd.github.io/ICT-campus3d/">
+<meta property="og:image" content="https://sumilee-phd.github.io/ICT-campus3d/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* DESIGN: 건축 모형 쇼룸. 바탕은 렌더 배경과 같은 #f9f9f9, 글자는 CI 네이비, 강조색 CI 오렌지는 주 버튼에만.
+   글꼴은 Pretendard 한 계열(제목 800, 본문 400). 아티팩트는 cdn.jsdelivr.net/npm 글꼴만 허용. 간격은 8의 배수. */
+:root{color-scheme:light;
+ --bg:#f9f9f9;--surface:#fff;--ink:#1a1d40;--ink2:#3a3e5c;--muted:#666b80;--line:#e6e5e1;--soft:#f1f0ec;
+ --navy:#1a1d40;--blue:#4e6294;--accent:#da5228;--accent-ink:#fff;--roof:#2f6b56;
+ --r:16px;--r-sm:10px;--wrap:1200px;--pad:clamp(20px,4vw,40px);
+ --h:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",sans-serif;
+ --b:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:88px;background:var(--bg)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 var(--b);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3{font-family:var(--h);font-weight:800;margin:0;letter-spacing:-.025em;line-height:1.2;text-wrap:balance}
+.hero h1 small{font-weight:700;letter-spacing:-.01em}
+p{margin:0;text-wrap:pretty}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--pad)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+
+/* 머리띠 */
+.top{position:sticky;top:0;z-index:20;background:rgba(249,249,249,.92);border-bottom:1px solid transparent;transition:border-color .2s}
+@supports (backdrop-filter:blur(8px)){.top{background:rgba(249,249,249,.8);backdrop-filter:blur(10px)}}
+.top.scrolled{border-bottom-color:var(--line)}
+.bar{display:flex;align-items:center;gap:24px;height:72px}
+.brand{display:flex;align-items:center;gap:16px;text-decoration:none;flex:none}
+.brand img{height:32px;width:auto}
+.brand span{font-size:15px;font-weight:600;color:var(--ink2);padding-left:16px;border-left:1px solid var(--line);line-height:1.2}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{font-size:15px;font-weight:500;color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:8px}
+.nav a:hover{color:var(--ink);background:var(--soft)}
+.nav a.on{color:var(--ink);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:12px;font:600 16px/1 var(--b);text-decoration:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s}
+.btn:hover{border-color:#c9c8c3}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{background:#c4471f;border-color:#c4471f}
+.btn.sm{min-height:40px;padding:0 16px;font-size:15px;border-radius:10px}
+.btn svg{width:18px;height:18px;flex:none}
+
+/* 첫 화면 */
+.hero{padding:40px 0 0}
+.hero-txt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end}
+.eyebrow{font-size:15px;font-weight:600;color:var(--blue);margin-bottom:12px}
+.hero h1{font-size:clamp(34px,5vw,56px)}
+.hero h1 small{display:block;font-size:.5em;color:var(--ink2);margin-bottom:8px;letter-spacing:0}
+.lede{font-size:18px;color:var(--ink2);max-width:40em;margin-top:16px}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.stage{position:relative;max-width:1600px;margin:8px auto 0}
+.stage picture,.stage img{width:100%}
+.pins{position:absolute;inset:0;pointer-events:none}
+.pin{--x:.5;--y:.5;position:absolute;left:calc(var(--x)*100%);top:calc(var(--y)*100%);width:28px;height:28px;margin:-14px 0 0 -14px;pointer-events:auto}
+.pin button{display:block;width:28px;height:28px;padding:0;border:0;background:transparent;cursor:pointer;position:relative;z-index:1}
+.pin button::before{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--navy);box-shadow:0 0 0 3px #fff,0 2px 6px rgba(26,29,64,.35);transition:transform .15s}
+.pin .tag{position:absolute;z-index:3;left:50%;bottom:calc(100% - 2px);transform:translateX(-50%);white-space:nowrap;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:14px;font-weight:600;line-height:1.4;box-shadow:0 4px 14px rgba(26,29,64,.12);opacity:0;visibility:hidden;transition:opacity .15s}
+.pin .tag em{font-style:normal;font-weight:500;color:var(--muted);margin-left:6px}
+.pin.edge-l .tag{left:-6px;transform:none}
+.pin.on .tag,.pins.all .pin .tag,.pin button:focus-visible+.tag{opacity:1;visibility:visible}
+.pin.on .tag{z-index:4}
+.pin.on button::before{transform:scale(1.25);background:var(--blue)}
+.pins.all .pin:not(.on) .tag{box-shadow:none}
+.bldg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.bldg .lab{font-size:14px;font-weight:600;color:var(--muted);margin-right:8px}
+.chip{display:inline-flex;align-items:baseline;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px/1.4 var(--b);cursor:pointer}
+.chip em{font-style:normal;font-weight:500;color:var(--muted);font-size:14px}
+.chip:hover{border-color:#c9c8c3}
+.chip.ghost{background:transparent}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip[aria-pressed=true] em{color:#c8cbe0}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:48px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts div{padding:24px 0 24px 24px;border-left:1px solid var(--line)}
+.facts div:first-child{border-left:0;padding-left:0}
+.facts b{display:block;font:800 32px/1.1 var(--h);letter-spacing:-.02em;color:var(--ink)}
+.facts span{display:block;margin-top:8px;font-size:15px;color:var(--muted)}
+
+/* 구간 공통 */
+.sec{padding:clamp(72px,9vw,120px) 0 0}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,64px);align-items:center}
+.split.rev{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.split.rev .txt{order:2}
+.kicker{font-size:14px;font-weight:600;color:var(--blue);margin-bottom:12px}
+.sec h2{font-size:clamp(28px,3.4vw,40px)}
+.sec .txt p{margin-top:16px;color:var(--ink2);font-size:17px}
+.note{font-size:14px;color:var(--muted);margin-top:16px}
+.frame{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.cap{font-size:14px;color:var(--muted);margin-top:12px}
+
+/* 증축 전후 */
+.steps{list-style:none;margin:24px 0 0;padding:0;border-top:1px solid var(--line)}
+.steps li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
+.steps b{font:800 18px/1 var(--h);color:var(--ink);font-variant-numeric:tabular-nums}
+.steps strong{font-weight:600}
+.steps span{color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ba{--pos:50%;position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--surface);aspect-ratio:16/10;touch-action:pan-y}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ba .before{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.ba .line{position:absolute;top:0;bottom:0;left:var(--pos);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(26,29,64,.15);pointer-events:none}
+.ba .knob{position:absolute;top:50%;left:var(--pos);width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(26,29,64,.25);display:grid;place-items:center;pointer-events:none;color:var(--ink)}
+.ba .knob svg{width:22px;height:22px}
+.ba input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.ba:focus-within{outline:3px solid var(--blue);outline-offset:3px}
+.ba .lbl{position:absolute;top:16px;padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.92);font-size:14px;font-weight:600;pointer-events:none}
+.ba .lbl.l{left:16px}.ba .lbl.r{right:16px}
+
+/* 꾸미기 */
+.seasons{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;padding:0;list-style:none}
+.seasons li{font-size:14px;font-weight:500;padding:6px 12px;border-radius:8px;background:var(--soft);color:var(--ink2)}
+.dn{position:relative;aspect-ratio:16/10}
+.dn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .4s}
+.dn img.night{opacity:0}
+.dn.is-night img.night{opacity:1}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft);margin-top:16px}
+.seg button{min-height:40px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:600 15px var(--b);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(26,29,64,.12)}
+.row-cap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.row-cap .cap{margin-top:16px}
+
+/* 사진 */
+.photos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:40px}
+.photos figure{margin:0}
+.photos .frame img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.photo-txt{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,64px);align-items:end}
+.photo-txt p{color:var(--ink2);font-size:17px}
+
+/* 제작 기준 */
+.basis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}
+.basis div{padding:24px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
+.basis h3{font-size:18px;margin-bottom:8px}
+.basis p{font-size:15px;color:var(--ink2)}
+
+/* 마무리 */
+.end{margin-top:clamp(72px,9vw,120px);background:var(--navy);color:#fff}
+.end .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;padding-top:56px;padding-bottom:56px}
+.end h2{font-size:clamp(26px,3vw,36px)}
+.end p{color:#c8cbe0;margin-top:8px}
+.end .btn:not(.pri){background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.end .btn:not(.pri):hover{border-color:#fff}
+footer{background:var(--navy);color:#a9adc6;font-size:14px;border-top:1px solid rgba(255,255,255,.12)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-top:24px;padding-bottom:32px}
+footer a{color:#fff}
+
+/* 첫 화면 나타남 */
+@media (prefers-reduced-motion:no-preference){
+ .rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+ .rise.d1{animation-delay:.08s}.rise.d2{animation-delay:.16s}
+ @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+}
+
+@media (max-width:1000px){
+ .nav{display:none}
+ .bar .btn{margin-left:auto}
+ .hero-txt{grid-template-columns:1fr;gap:24px}
+ .split,.split.rev,.photo-txt{grid-template-columns:1fr}
+ .split.rev .txt{order:0}
+ .basis{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+ .bar{height:64px;gap:12px}
+ .brand img{height:26px}
+ .brand span{display:none}
+ .hero{padding-top:32px}
+ .lede{font-size:17px}
+ .pin{left:calc(var(--mx)*100%);top:calc(var(--my)*100%)}
+ .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .facts div{padding:20px 0 20px 20px}
+ .facts div:nth-child(3){border-left:0;padding-left:0;border-top:1px solid var(--line)}
+ .facts div:nth-child(4){border-top:1px solid var(--line)}
+ .facts b{font-size:28px}
+ .photos{grid-template-columns:1fr}
+ .chip.ghost{display:none}
+ .steps li{grid-template-columns:52px minmax(0,1fr);row-gap:4px}
+ .steps span{grid-column:2}
+ .btn{flex:1 1 auto}
+ .bar .btn{flex:none}
+}
+</style>
+</head>
+<body>
+<header class="top" id="top-bar">
+ <div class="wrap bar">
+  <a class="brand" href="#top" aria-label="ICT폴리텍대학 캠퍼스 3D 시뮬레이터 처음으로">
+   <img src="img/ci_lockup.png" width="168" height="32" alt="ICT폴리텍대학">
+   <span>캠퍼스 3D 시뮬레이터</span>
+  </a>
+  <nav class="nav" aria-label="구간">
+   <a href="#buildings">건물</a><a href="#growth">증축</a><a href="#decorate">꾸미기</a><a href="#photo">사진</a><a href="#basis">제작 기준</a>
+  </nav>
+  <a class="btn pri sm" data-link="model" href="#buildings">모형 열기</a>
+ </div>
+</header>
+
+<main id="top">
+ <section class="hero" id="buildings" aria-labelledby="h-title">
+  <div class="wrap hero-txt">
+   <div>
+    <p class="eyebrow rise">경기도 광주시 · 캠퍼스 3D 시뮬레이터</p>
+    <h1 id="h-title" class="rise d1"><small>ICT폴리텍대학</small>캠퍼스 3D 조감 모형</h1>
+    <p class="lede rise d2">학교 건물 7개 동과 운동장, 주변 경관을 현장 사진과 위성 사진 기준으로 옮긴 3D 모형입니다. 설치 없이 브라우저에서 회전·확대, 시즌 장식 배치, 기념 사진 촬영이 가능합니다.</p>
+   </div>
+   <div class="acts rise d2">
+    <a class="btn pri" data-link="model" href="#buildings">모형 둘러보기</a>
+    <a class="btn" data-link="decorate" href="#decorate">우리 학교 꾸미기</a>
+   </div>
+  </div>
+
+  <div class="stage rise d2">
+   <picture>
+    <source media="(max-width:760px)" srcset="img/hero_m.webp" width="1080" height="1080">
+    <img src="img/hero.webp" width="2400" height="1350" alt="받침판 위에 놓인 ICT폴리텍대학 캠퍼스 3D 모형을 북동쪽 위에서 내려다본 모습. 가운데 운동장을 대학본부·제1공학관, 행복관·학생회관, 제2공학관·산학협력관이 둘러싸고 있다." fetchpriority="high">
+   </picture>
+   <div class="pins" id="pins"></div>
+  </div>
+
+  <div class="wrap">
+   <div class="bldg" id="chips" role="group" aria-label="건물별 층수">
+    <span class="lab">건물별 층수</span>
+   </div>
+   <div class="facts">
+    <div><b>7개 동</b><span>건물 모형</span></div>
+    <div><b>8개</b><span>꾸미기 시즌</span></div>
+    <div><b>31종</b><span>장식</span></div>
+    <div><b>8곳</b><span>포토존</span></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="sec" id="growth" aria-labelledby="h-growth">
+  <div class="wrap split">
+   <div class="txt">
+    <p class="kicker">층 쌓기 재생</p>
+    <h2 id="h-growth">증축 전후 비교</h2>
+    <p>개교 당시 3층이던 제2공학관·학생회관·제1공학관은 2009년부터 2015년까지 차례로 증축되었습니다. 증축 재생 화면은 이 순서대로 한 층씩 쌓아 올립니다.</p>
+    <ol class="steps">
+     <li><b>2009</b><strong>제2공학관</strong><span>3층 → 5층</span></li>
+     <li><b>2011</b><strong>학생회관</strong><span>3층 → 5층</span></li>
+     <li><b>2015</b><strong>제1공학관</strong><span>3층 → 6층</span></li>
+    </ol>
+    <p class="note">증축 전 화면은 세 건물의 층수만 되돌린 모습입니다. 다른 건물과 간판은 현재 기준입니다.</p>
+    <p style="margin-top:24px"><a class="btn" data-link="s08" href="#growth">증축 재생 보기</a></p>
+   </div>
+   <div>
+    <div class="ba" id="ba">
+     <img src="img/after.webp" width="1600" height="1000" alt="현재 모형. 제1공학관 6층, 제2공학관 5층, 학생회관 5층." loading="lazy">
+     <img class="before" src="img/before.webp" width="1600" height="1000" alt="증축 전 모형. 제1공학관·제2공학관·학생회관이 3층." loading="lazy">
+     <span class="lbl l">증축 전</span><span class="lbl r">현재</span>
+     <span class="line"></span>
+     <span class="knob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6-6 6 6 6M15 6l6 6-6 6"/></svg></span>
+     <input type="range" min="0" max="100" value="50" step="1" aria-label="증축 전후 비교 위치. 왼쪽은 증축 전, 오른쪽은 현재" id="ba-range">
+    </div>
+    <p class="cap">가운데 선을 좌우로 끌어 비교</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="sec" id="decorate" aria-labelledby="h-deco">
+  <div class="wrap split rev">
+   <div class="txt">
+    <p class="kicker">우리 학교 꾸미기</p>
+    <h2 id="h-deco">시즌 꾸미기</h2>
+    <p>시즌 선택에 따라 장식 목록, 화면 효과(눈·꽃잎·색종이 등), 현수막 문구가 바뀝니다. 장식마다 위치 이동, 회전, 크기·색 변경이 가능합니다. 꾸민 상태는 브라우저에 저장됩니다. 완성 화면은 PNG 파일로 저장할 수 있습니다.</p>
+    <ul class="seasons" aria-label="시즌 목록">
+     <li>설날</li><li>발렌타인데이</li><li>졸업</li><li>입학</li><li>어린이날</li><li>추석</li><li>할로윈</li><li>크리스마스</li>
+    </ul>
+   </div>
+   <div>
+    <div class="frame dn" id="dn">
+     <img class="day" src="img/decorate_day.webp" width="1600" height="1000" alt="크리스마스 배치를 놓은 캠퍼스 모형 낮 화면. 운동장 트리, 건물 옥상 산타 모자, 전구 줄." loading="lazy">
+     <img class="night" src="img/decorate_night.webp" width="1600" height="1000" alt="같은 크리스마스 배치의 밤 조명 화면. 건물 둘레 전구 줄과 트리가 빛난다." loading="lazy">
+    </div>
+    <div class="row-cap">
+     <div class="seg" role="group" aria-label="화면 시간대">
+      <button type="button" data-dn="day" aria-pressed="true">낮</button>
+      <button type="button" data-dn="night" aria-pressed="false">밤 조명</button>
+     </div>
+     <p class="cap">크리스마스 배치 예시</p>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="sec" id="photo" aria-labelledby="h-photo">
+  <div class="wrap">
+   <div class="photo-txt">
+    <div>
+     <p class="kicker">사진찍기 · 카드 만들기</p>
+     <h2 id="h-photo">포토존 기념 사진</h2>
+    </div>
+    <p>포토존 8곳 중 한 곳에서 포즈와 위치를 정해 촬영합니다. 함께 찍는 동물은 시즌 동물 8종, 정보통신 동물 4종입니다. 한 사진에 최대 3마리까지 배치할 수 있습니다. 촬영 사진은 파일 저장, 엽서 크기(148 × 100 mm) 카드 인쇄가 가능합니다.</p>
+   </div>
+   <div class="photos">
+    <figure>
+     <div class="frame"><img src="img/photo.webp" width="1500" height="1000" alt="졸업 시즌 운동장 학사모 포토존 사진. 뛰어오르는 캐릭터, 졸업장을 든 학사모 부엉이, 노트북을 든 안테나 토끼 뒤로 전구 줄을 두른 제1공학관과 대학본부 간판." loading="lazy"></div>
+     <figcaption class="cap">졸업 시즌 · 운동장 학사모 포토존</figcaption>
+    </figure>
+    <figure>
+     <div class="frame"><img src="img/card.webp" width="1400" height="946" alt="크리스마스 카드. 산타 모자와 전구 줄로 장식한 대학본부, 트리와 눈사람 그림 아래 Merry Christmas 문구와 학교 로고." loading="lazy"></div>
+     <figcaption class="cap">크리스마스 카드 · 엽서 크기 인쇄용</figcaption>
+    </figure>
+   </div>
+  </div>
+ </section>
+
+ <section class="sec" id="basis" aria-labelledby="h-basis">
+  <div class="wrap">
+   <p class="kicker">모형 정보</p>
+   <h2 id="h-basis">제작 기준</h2>
+   <div class="basis">
+    <div><h3>기준 자료</h3><p>건물 배치는 위성 사진, 층수·외관·간판은 현장 사진과 학교 공식 시설 현황 기준입니다.</p></div>
+    <div><h3>추정 범위</h3><p>사진에 나오지 않는 면과 일부 치수, 주변 지형의 높낮이는 추정값입니다. 주변 아파트는 넣지 않았습니다.</p></div>
+    <div><h3>실행 환경</h3><p>three.js(WebGL) 기반 웹 페이지입니다. 별도 설치 없이 최신 브라우저에서 실행됩니다.</p></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="end" aria-labelledby="h-end">
+  <div class="wrap">
+   <div>
+    <h2 id="h-end">캠퍼스 3D 모형</h2>
+    <p>마우스 끌기로 회전, 휠 또는 두 손가락으로 확대</p>
+   </div>
+   <div class="acts">
+    <a class="btn pri" data-link="model" href="#buildings">모형 둘러보기</a>
+    <a class="btn" data-link="decorate" href="#decorate">우리 학교 꾸미기</a>
+   </div>
+  </div>
+ </section>
+</main>
+
+<footer>
+ <div class="wrap">
+  <p>ICT폴리텍대학 캠퍼스 3D 시뮬레이터 · 2026</p>
+  <p>학교 공식 홈페이지 <a href="https://www.ict.ac.kr/" rel="noopener">www.ict.ac.kr</a></p>
+ </div>
+</footer>
+
+<script>
+{
+ /* 시뮬레이터 공개 주소. 아티팩트에서는 이 주소의 새 탭으로 열고, 공개 저장소판(tools/build_pages.py)은 '' 로 바꿔 상대 주소로 연결합니다. */
+ const SITE = '';
+ const LINKS = { model: SITE + 'model/', decorate: SITE + 'model/decorate.html', s08: SITE + 'model/?s08' };
+ document.querySelectorAll('[data-link]').forEach((a) => {
+  a.href = LINKS[a.dataset.link];
+  if (SITE) { a.target = '_blank'; a.rel = 'noopener'; }
+ });
+
+ /* 건물 이름표: 렌더 때 계산한 지붕 가운데 자리(x·y 데스크톱 그림, mx·my 모바일 자른 그림, 0~1 비율) */
+ const PINS = [
+  { name: '대학본부', floors: '5층', x: .3339, y: .2903, mx: .1195, my: .2903 },
+  { name: '제1공학관', floors: '6층', x: .4217, y: .1831, mx: .2756, my: .1831 },
+  { name: '제1행복관', floors: '3층', x: .5456, y: .1804, mx: .4959, my: .1804 },
+  { name: '제2행복관', floors: '5층', x: .5744, y: .1356, mx: .5471, my: .1356 },
+  { name: '학생회관', floors: '5층', x: .6362, y: .1886, mx: .6569, my: .1886 },
+  { name: '제2공학관', floors: '5층', x: .7059, y: .3302, mx: .7809, my: .3302 },
+  { name: '산학협력관', floors: '6층', x: .6409, y: .384, mx: .6653, my: .384 }
+ ];
+ const pinsEl = document.getElementById('pins'), chipsEl = document.getElementById('chips');
+ const pinEls = [], chipEls = [];
+ const setActive = (i) => {
+  pinEls.forEach((p, k) => p.classList.toggle('on', k === i));
+  chipEls.forEach((c, k) => c.setAttribute('aria-pressed', String(k === i)));
+ };
+ let current = -1, all = false;
+ PINS.forEach((p, i) => {
+  const pin = document.createElement('div');
+  pin.className = 'pin';
+  pin.style.cssText = `--x:${p.x};--y:${p.y};--mx:${p.mx};--my:${p.my}`;
+  pin.innerHTML = `<button type="button" aria-label="${p.name} ${p.floors}"></button><span class="tag" aria-hidden="true">${p.name}<em>${p.floors}</em></span>`;
+  pin.querySelector('button').addEventListener('click', () => { current = current === i ? -1 : i; setActive(current); });
+  pin.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setActive(i); });
+  pin.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') setActive(current); });
+  pinsEl.appendChild(pin); pinEls.push(pin);
+  const chip = document.createElement('button');
+  chip.type = 'button'; chip.className = 'chip'; chip.setAttribute('aria-pressed', 'false');
+  chip.innerHTML = `${p.name}<em>${p.floors}</em>`;
+  chip.addEventListener('click', () => { current = current === i ? -1 : i; setActive(current); });
+  chip.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setActive(i); });
+  chip.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') setActive(current); });
+  chipsEl.appendChild(chip); chipEls.push(chip);
+ });
+ const allBtn = document.createElement('button');
+ allBtn.type = 'button'; allBtn.className = 'chip ghost'; allBtn.setAttribute('aria-pressed', 'false'); allBtn.textContent = '이름 모두 보기';
+ allBtn.addEventListener('click', () => { all = !all; pinsEl.classList.toggle('all', all); allBtn.setAttribute('aria-pressed', String(all)); });
+ chipsEl.appendChild(allBtn);
+ /* 모바일 자른 그림에서 왼쪽 끝 이름표는 오른쪽으로 펼침 */
+ const mq = matchMedia('(max-width:760px)');
+ const edge = () => pinEls.forEach((p, i) => p.classList.toggle('edge-l', mq.matches ? PINS[i].mx < .15 : PINS[i].x < .08));
+ edge(); mq.addEventListener('change', edge);
+
+ /* 증축 전후 비교 */
+ const ba = document.getElementById('ba'), range = document.getElementById('ba-range');
+ const setPos = () => ba.style.setProperty('--pos', range.value + '%');
+ range.addEventListener('input', setPos); setPos();
+
+ /* 꾸미기 낮·밤 */
+ const dn = document.getElementById('dn');
+ document.querySelectorAll('[data-dn]').forEach((b) => b.addEventListener('click', () => {
+  dn.classList.toggle('is-night', b.dataset.dn === 'night');
+  document.querySelectorAll('[data-dn]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+ }));
+
+ /* 머리띠 경계선·현재 구간 표시 */
+ const bar = document.getElementById('top-bar');
+ const navLinks = [...document.querySelectorAll('.nav a')];
+ /* 화면 위에서 40% 선을 지난 마지막 구간을 현재 구간으로 */
+ const secs = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+ let ticking = false;
+ const onScroll = () => {
+  ticking = false;
+  bar.classList.toggle('scrolled', scrollY > 8);
+  const line = innerHeight * 0.4;
+  let cur = secs[0];
+  for (const s of secs) if (s.getBoundingClientRect().top <= line) cur = s;
+  navLinks.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + cur.id));
+ };
+ addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+ addEventListener('resize', onScroll); onScroll();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICT폴리텍대학 캠퍼스 3D 모형</title>
+  <link rel="icon" href="./src/assets/ci_emblem.png" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #f3f2ef;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+    }
+    #viewport {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #hud {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 10px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+    #hud[hidden] {
+      display: none;
+    }
+    #hud button {
+      border: none;
+      background: transparent;
+      color: #3a3f45;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    #hud button:hover {
+      background: rgba(0, 0, 0, 0.06);
+    }
+    #hud button.active {
+      background: #2c3f4e;
+      color: #ffffff;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="viewport"></canvas>
+  <div id="hud" hidden>
+    <button type="button" data-view="hero">Hero</button>
+    <button type="button" data-view="north">North</button>
+    <button type="button" data-view="top">Top</button>
+    <button type="button" data-view="east">East</button>
+    <button type="button" data-view="campus">Campus</button>
+    <button type="button" data-view="campustop">CampusTop</button>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

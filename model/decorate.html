@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 학교 꾸미기 · ICT폴리텍대학 3D 캠퍼스</title>
+<link rel="icon" href="./src/assets/ci_emblem.png">
+<style>
+:root {
+  --navy: #1f2b52; --navy2: #33467e; --orange: #ef6a32; --sky: #8fb3e0;
+  --ink: #18202f; --muted: #5d6779; --line: #dfe3ea; --card: rgba(255, 255, 255, 0.94);
+  --font: 'Paperlogy', '페이퍼로지', 'Pretendard', 'Malgun Gothic', sans-serif;
+  --font-head: 'Gmarket Sans TTF', 'GmarketSansBold', 'Gmarket Sans', 'Paperlogy', 'Malgun Gothic', sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #f6f5f2; color: var(--ink); font-family: var(--font); }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+#panel {
+  position: fixed; left: 16px; top: 16px; bottom: 16px; width: 304px;
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 16px; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--card); border-radius: 14px; box-shadow: 0 8px 28px rgba(16, 24, 48, 0.14);
+  backdrop-filter: blur(8px);
+}
+#panel header { display: flex; align-items: center; gap: 10px; }
+#panel header img { width: 40px; height: 40px; object-fit: contain; }
+#panel h1 { margin: 0; font-family: var(--font-head); font-size: 21px; color: var(--navy); letter-spacing: -0.02em; }
+#panel .sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+#panel section { border-top: 1px solid var(--line); padding-top: 12px; }
+#panel h2 { margin: 0 0 8px; font-size: 13px; color: var(--navy2); display: flex; justify-content: space-between; align-items: baseline; }
+#panel h2 small { font-weight: 400; color: var(--muted); font-size: 11px; }
+
+.items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 2px 7px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff;
+  font-size: 12px; line-height: 1.2; transition: border-color .12s, background .12s;
+}
+.item img { width: 56px; height: 56px; object-fit: contain; }
+.item:hover { border-color: var(--sky); }
+.item[aria-pressed="true"] { border-color: var(--orange); background: #fff3ec; box-shadow: 0 0 0 2px rgba(239, 106, 50, 0.25); }
+
+.seasons { display: flex; flex-wrap: wrap; gap: 5px; }
+.season {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px 5px 7px;
+  border: 1.5px solid var(--line); border-radius: 999px; background: #fff; color: var(--navy);
+  font-size: 12px; line-height: 1.2; transition: border-color .12s, background .12s;
+}
+.season i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+.season:hover { border-color: var(--c); }
+.season[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, #fff); font-weight: 700; }
+#presetBtn { width: 100%; border-color: var(--season, var(--navy2)); }
+
+#toolOpts { background: #f5f7fb; border-radius: 10px; padding: 10px 12px; border: none; }
+#toolOpts header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+#toolTitle { font-size: 14px; color: var(--navy); font-weight: 700; }
+.linkBtn { border: none; background: none; color: var(--muted); font-size: 12px; padding: 4px 6px; border-radius: 6px; }
+.linkBtn:hover { background: rgba(0, 0, 0, 0.06); }
+.opt { margin-top: 8px; font-size: 12px; color: var(--muted); }
+.opt label { display: flex; align-items: center; gap: 8px; }
+.opt input[type="text"] { flex: 1; min-width: 0; font: inherit; font-size: 14px; color: var(--ink); padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 8px; }
+.opt input[type="range"] { flex: 1; accent-color: var(--orange); }
+.opt output { width: 36px; text-align: right; color: var(--ink); }
+.optLabel { display: block; margin-bottom: 4px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); padding: 0; }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--orange) !important; }
+
+.toggles, .presets, .edit { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.btn {
+  padding: 9px 8px; border-radius: 9px; border: 1.5px solid var(--navy2); background: #fff; color: var(--navy);
+  font-size: 13px; transition: background .12s;
+}
+.btn:hover:not(:disabled) { background: #eef2fa; }
+.btn[aria-pressed="true"], .btn[aria-pressed="true"]:hover:not(:disabled) { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn.ghost { border-color: var(--line); color: var(--muted); }
+/* 판이 길어 넘쳐도 카드·사진 버튼은 판 아래에 늘 보이게 (900 px 높이 화면에서 크리스마스 장식 10종이면 넘침) */
+#shots { position: sticky; bottom: -16px; z-index: 2; margin: auto -16px -16px; padding: 10px 16px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--card); border-top: 1px solid var(--line); }
+#photoBtn, #cardBtn, #takeBtn { padding: 12px 6px; border: none; border-radius: 10px; background: var(--orange); color: #fff; font-size: 15px; font-weight: 700; }
+#takeBtn { grid-column: 1 / -1; background: var(--season, var(--orange)); }
+#cardBtn { background: var(--navy); }
+#photoBtn { background: #6b7385; }
+#photoBtn:hover, #cardBtn:hover, #takeBtn:hover { filter: brightness(0.95); }
+
+/* 기념일 카드 (2026-12-12) */
+#cardDlg { width: min(1200px, 95vw); max-width: none; max-height: 94vh; padding: 0; border: none; border-radius: 16px; box-shadow: 0 18px 60px rgba(16, 24, 48, 0.35); color: var(--ink); font-family: var(--font); background: #fff; }
+#cardDlg::backdrop { background: rgba(16, 22, 40, 0.55); }
+.cardWrap { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; padding: 16px; max-height: 94vh; }
+.cardPreview { display: grid; place-items: center; min-height: 0; padding: 14px; background: #eceef2; border-radius: 12px; }
+#cardCanvas { display: block; max-width: 100%; max-height: calc(94vh - 60px); width: auto; height: auto; border-radius: 4px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18); background: #fff; }
+.cardSide { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
+.cardSide header { display: flex; justify-content: space-between; align-items: center; }
+.cardSide h2 { margin: 0; font-family: var(--font-head); font-size: 19px; color: var(--navy); }
+.cardNote { margin: 0; font-size: 12px; color: var(--muted); }
+.cardGroup { margin: 0; font-size: 12px; color: var(--muted); }
+.cardLayouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
+.cardLayouts .btn { padding: 8px 4px; font-size: 12px; }
+.cardViews { grid-template-columns: repeat(3, 1fr); }
+/* 사진찍기 창 */
+#photoDlg { width: min(1240px, 96vw); max-width: none; max-height: 94vh; padding: 0; border: none; border-radius: 16px; box-shadow: 0 18px 60px rgba(16, 24, 48, 0.35); color: var(--ink); font-family: var(--font); background: #fff; }
+#photoDlg::backdrop { background: rgba(16, 22, 40, 0.55); }
+#photoDlg .cardWrap { grid-template-columns: minmax(0, 1fr) 320px; }
+.photoStage { position: relative; overflow: hidden; }
+.photoStage canvas { width: 100%; height: auto; max-height: calc(94vh - 60px); object-fit: contain; border-radius: 8px; box-shadow: 0 6px 20px rgba(16, 24, 48, 0.18); }
+.photoCount { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-head); font-size: clamp(90px, 16vw, 220px); font-weight: 700; color: #fff; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.45); pointer-events: none; }
+.photoCount.pop { animation: countPop 0.8s ease-out both; }
+@keyframes countPop { 0% { transform: scale(1.6); opacity: 0; } 25% { transform: scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(0.85); opacity: 0; } }
+.photoFlash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.photoFlash.go { animation: flash 0.5s ease-out; }
+@keyframes flash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .photoCount.pop, .photoFlash.go { animation-duration: 0.01s; } }
+.photoSteps { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; counter-reset: st; }
+.photoSteps li { flex: 1; padding: 5px 4px; border-radius: 8px; background: #eef0f4; color: var(--muted); font-size: 12px; text-align: center; counter-increment: st; }
+.photoSteps li::before { content: counter(st) ' '; font-weight: 700; }
+.photoSteps li.done { background: color-mix(in srgb, var(--season, var(--navy)) 14%, #fff); color: var(--ink); }
+.photoSteps li.on { background: var(--season, var(--navy)); color: #fff; font-weight: 700; }
+.zoneList { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.zoneBtn span { line-height: 1.25; }
+.blockBtn { width: 100%; margin-top: 6px; font-size: 12px; }
+.zoneBtn, .poseBtn { display: flex; flex-direction: column; gap: 3px; padding: 4px; border: 2px solid var(--line); border-radius: 10px; background: #fff; font: inherit; font-size: 12px; color: var(--ink); cursor: pointer; }
+.zoneBtn img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 6px; background: #e6e9ee; }
+.zoneBtn[aria-pressed="true"], .poseBtn[aria-pressed="true"] { border-color: var(--season, var(--orange)); background: color-mix(in srgb, var(--season, var(--orange)) 10%, #fff); font-weight: 700; }
+.poseViews { grid-template-columns: repeat(4, 1fr); }
+.poseList { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; max-height: 260px; overflow-y: auto; padding: 2px; }
+.poseBtn img { width: 100%; aspect-ratio: 3 / 4; object-fit: contain; background: #f3f4f7; border-radius: 6px; }
+.poseBtn span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.poseBtn.now { box-shadow: inset 0 -3px 0 var(--season, var(--orange)); }
+.sideRow { grid-template-columns: repeat(4, 1fr); }
+.npcRow { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+.npcCount { grid-template-columns: repeat(4, 1fr); }
+.npcSet { grid-template-columns: repeat(2, 1fr); }
+.photoActions { grid-template-columns: 1fr 1fr; }
+.photoActions #shootBtn { grid-column: 1 / -1; padding: 12px; font-size: 15px; }
+.cardField { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.cardField input, .cardField textarea { font: inherit; font-size: 14px; color: var(--ink); padding: 7px 9px; border: 1.5px solid var(--line); border-radius: 8px; resize: vertical; }
+textarea:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.cardCheck { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.cardCheck input { width: 16px; height: 16px; accent-color: var(--orange); }
+.cardActions { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.btn.primary { background: var(--orange); border-color: var(--orange); color: #fff; font-weight: 700; }
+.btn.primary:hover:not(:disabled) { background: var(--orange); filter: brightness(0.95); }
+#cardStatus { min-height: 16px; }
+#printArea { display: none; }
+@media print {
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+  body > *:not(#printArea) { display: none !important; }
+  #printArea { display: block !important; }
+  #printArea img { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+}
+.count { font-size: 11px; color: var(--muted); }
+.count b { color: var(--orange); font-size: 13px; }
+
+#views { position: fixed; right: 16px; top: 16px; display: flex; gap: 4px; padding: 4px; background: var(--card); border-radius: 10px; box-shadow: 0 4px 16px rgba(16, 24, 48, 0.12); }
+#views button { border: none; background: transparent; padding: 7px 11px; border-radius: 7px; font-size: 13px; color: var(--navy2); }
+#views button:hover { background: rgba(0, 0, 0, 0.05); }
+#views button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+
+#selPanel {
+  position: fixed; right: 16px; bottom: 16px; width: 260px; padding: 12px 14px;
+  background: var(--card); border-radius: 12px; box-shadow: 0 8px 24px rgba(16, 24, 48, 0.16); border-left: 5px solid #ffb020;
+}
+#selPanel header { display: flex; justify-content: space-between; align-items: center; }
+#selTitle { font-size: 14px; font-weight: 700; color: var(--navy); }
+#selPanel .row { display: flex; gap: 6px; margin-top: 10px; }
+#selPanel .row .btn { flex: 1; padding: 7px 4px; }
+#delBtn { border-color: #c62f3e; color: #c62f3e; }
+
+#hint { position: fixed; left: 336px; bottom: 16px; font-size: 12px; color: #33405a; background: rgba(255, 255, 255, 0.84); padding: 6px 10px; border-radius: 8px; pointer-events: none; }
+body[data-night="true"] #hint { background: rgba(20, 30, 56, 0.8); color: #dfe6f5; }
+#tip { position: fixed; left: 0; top: 0; pointer-events: none; background: rgba(24, 32, 47, 0.9); color: #fff; font-size: 12px; padding: 4px 8px; border-radius: 6px; white-space: nowrap; z-index: 5; }
+#toast { position: fixed; left: 50%; bottom: 56px; transform: translateX(-50%); background: rgba(24, 32, 47, 0.92); color: #fff; padding: 8px 14px; border-radius: 9px; font-size: 13px; z-index: 6; }
+#loading { position: fixed; inset: 0; display: grid; place-items: center; background: #f6f5f2; color: var(--navy); font-size: 16px; z-index: 9; }
+[hidden] { display: none !important; }
+
+@media (max-width: 760px) {
+  #panel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 46vh; padding: 10px 12px; gap: 8px; }
+  #panel header img { width: 30px; height: 30px; }
+  #panel h1 { font-size: 17px; }
+  #panel .sub { display: none; }
+  #panel section { padding-top: 8px; }
+  .items { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+  .item { flex: 0 0 72px; }
+  .item img { width: 44px; height: 44px; }
+  .seasons { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+  .season { flex: none; }
+  #photoBtn, #cardBtn { padding: 10px 6px; }
+  #shots { bottom: -10px; margin: auto -12px -10px; padding: 8px 12px 10px; }
+  .cardWrap { grid-template-columns: 1fr; overflow-y: auto; }
+  #cardCanvas { max-height: 38vh; }
+  #views { left: 8px; right: auto; top: 8px; }
+  #views button { padding: 6px 8px; font-size: 12px; }
+  #selPanel { left: 8px; right: 8px; top: 52px; bottom: auto; width: auto; }
+  #hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<style id="printPage">@page { size: 148mm 100mm; margin: 0; }</style>
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+</script>
+</head>
+<body data-night="false">
+<canvas id="view" aria-label="ICT폴리텍대학 캠퍼스 3D 모형"></canvas>
+
+<aside id="panel" aria-label="꾸미기 도구">
+  <header>
+    <img src="./src/assets/ci_emblem.png" alt="">
+    <div>
+      <h1>우리 학교 꾸미기</h1>
+      <p class="sub">ICT폴리텍대학 3D 캠퍼스</p>
+    </div>
+  </header>
+
+  <section>
+    <h2>시즌 <small>장식·효과 함께 변경</small></h2>
+    <div id="seasons" class="seasons" role="group" aria-label="시즌 고르기"></div>
+  </section>
+
+  <section>
+    <h2>장식 <small>숫자 키 1~0</small></h2>
+    <div id="items" class="items" role="group" aria-label="장식 고르기"></div>
+  </section>
+
+  <section id="toolOpts" hidden>
+    <header><span id="toolTitle"></span><button id="toolCancel" class="linkBtn" type="button">취소 Esc</button></header>
+    <div id="toolControls"></div>
+  </section>
+
+  <section>
+    <h2>효과</h2>
+    <div class="toggles">
+      <button id="snowBtn" class="btn" type="button" aria-pressed="false" aria-keyshortcuts="S">눈 내리기</button>
+      <button id="nightBtn" class="btn" type="button" aria-pressed="false" aria-keyshortcuts="N">밤 조명</button>
+      <button id="soundBtn" class="btn" type="button" aria-pressed="true" title="장식을 놓을 때 「쿵」 소리">효과음</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>한 번에 꾸미기</h2>
+    <button id="presetBtn" class="btn" type="button">크리스마스 배치</button>
+  </section>
+
+  <section>
+    <h2>편집 <span class="count">장식 <b id="count">0</b>개</span></h2>
+    <div class="edit">
+      <button id="undoBtn" class="btn ghost" type="button" aria-keyshortcuts="Control+Z" disabled>되돌리기</button>
+      <button id="clearBtn" class="btn ghost" type="button">전체 삭제</button>
+    </div>
+  </section>
+
+  <div id="shots">
+    <button id="takeBtn" type="button" aria-haspopup="dialog" title="포토존을 고르고 캐릭터와 함께 3·2·1 촬영">사진찍기</button>
+    <button id="cardBtn" type="button" aria-haspopup="dialog" title="지금 화면으로 기념일 카드(엽서 크기) 만들기">카드 만들기</button>
+    <button id="photoBtn" type="button" title="지금 화면 그대로 한 장 저장">화면 저장</button>
+  </div>
+</aside>
+
+<nav id="views" aria-label="보는 방향">
+  <button type="button" data-view="campus" aria-pressed="true">조감</button>
+  <button type="button" data-view="front" aria-pressed="false">정면</button>
+  <button type="button" data-view="hq" aria-pressed="false">대학본부</button>
+  <button type="button" data-view="top" aria-pressed="false">위에서</button>
+</nav>
+
+<div id="selPanel" hidden role="dialog" aria-label="선택한 장식">
+  <header><span id="selTitle"></span><button id="selClose" class="linkBtn" type="button" aria-label="선택 해제">닫기</button></header>
+  <div id="selControls"></div>
+  <div class="row">
+    <button id="rotL" class="btn" type="button" aria-keyshortcuts="Q">↺ 회전</button>
+    <button id="rotR" class="btn" type="button" aria-keyshortcuts="E">회전 ↻</button>
+    <button id="delBtn" class="btn" type="button" aria-keyshortcuts="Delete">삭제</button>
+  </div>
+</div>
+
+<dialog id="cardDlg" aria-labelledby="cardHead">
+  <div class="cardWrap">
+    <div class="cardPreview"><canvas id="cardCanvas" width="1748" height="1181" role="img" aria-label="카드 미리보기"></canvas></div>
+    <div class="cardSide">
+      <header><h2 id="cardHead">기념일 카드</h2><button id="cardClose" class="linkBtn" type="button">닫기 Esc</button></header>
+      <p class="cardNote">엽서 148 × 100 mm · 300 dpi</p>
+      <p class="cardGroup">구도</p>
+      <div class="cardLayouts cardViews" role="group" aria-label="카드 구도">
+        <button type="button" class="btn" data-cardview="sign" aria-pressed="true" title="운동장 쪽에서 가까이 본 대학본부 「ICT폴리텍대학」 간판">간판</button>
+        <button type="button" class="btn" data-cardview="front" aria-pressed="false" title="운동장 위에서 본 제1공학관~대학본부 건물 줄">정면</button>
+        <button type="button" class="btn" data-cardview="campus" aria-pressed="false" title="동쪽 위에서 본 캠퍼스 전체">조감</button>
+        <button type="button" class="btn" data-cardview="current" aria-pressed="false" title="지금 보고 있는 화면 그대로">지금 화면</button>
+        <button type="button" class="btn" data-cardview="photo" aria-pressed="false" title="사진찍기에서 고른 포토존과 캐릭터">포토존</button>
+      </div>
+      <p class="cardGroup">틀</p>
+      <div class="cardLayouts" role="group" aria-label="카드 틀">
+        <button type="button" class="btn" data-layout="full" aria-pressed="true">사진 가득</button>
+        <button type="button" class="btn" data-layout="frame" aria-pressed="false">테두리</button>
+        <button type="button" class="btn" data-layout="portrait" aria-pressed="false">세로</button>
+      </div>
+      <label class="cardField">제목<input id="cardTitleIn" type="text" maxlength="40" autocomplete="off"></label>
+      <label class="cardField">인사말<textarea id="cardMsgIn" rows="2" maxlength="80"></textarea></label>
+      <label class="cardField">보내는 사람<input id="cardFromIn" type="text" maxlength="30" autocomplete="off" placeholder="예: 정보통신학과"></label>
+      <label class="cardCheck"><input id="cardLogoIn" type="checkbox" checked>학교 로고</label>
+      <button id="cardReset" class="linkBtn" type="button" style="align-self: flex-start">시즌 기본 문구</button>
+      <p id="cardStatus" class="cardNote" role="status"></p>
+      <div class="cardActions">
+        <button id="cardSave" class="btn primary" type="button">PNG 저장</button>
+        <button id="cardPrint" class="btn" type="button">인쇄</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<dialog id="photoDlg" aria-labelledby="photoHead">
+  <div class="cardWrap">
+    <div class="cardPreview photoStage">
+      <canvas id="photoCanvas" width="1800" height="1200" role="img" aria-label="사진 미리보기"></canvas>
+      <div id="photoCount" class="photoCount" hidden aria-live="assertive"></div>
+      <div id="photoFlash" class="photoFlash" aria-hidden="true"></div>
+    </div>
+    <div class="cardSide">
+      <header><h2 id="photoHead">사진찍기</h2><button id="photoClose" class="linkBtn" type="button">닫기 Esc</button></header>
+      <ol id="photoSteps" class="photoSteps">
+        <li data-step="1">포토존</li><li data-step="2">포즈·표정</li><li data-step="3">촬영</li>
+      </ol>
+      <p class="cardGroup">1 포토존</p>
+      <div id="zoneList" class="zoneList" role="group" aria-label="포토존"></div>
+      <button id="blockBtn" type="button" class="btn blockBtn" aria-pressed="true" title="카메라와 찍는 건물 사이 바닥 장식을 사진에서만 잠시 뺌(건물에 붙인 장식은 그대로)">앞을 가리는 장식 빼기</button>
+      <p class="cardGroup">2 포즈·표정</p>
+      <div id="poseViews" class="cardLayouts poseViews" role="group" aria-label="캐릭터 방향"></div>
+      <div id="poseList" class="poseList" role="group" aria-label="포즈"></div>
+      <div class="cardLayouts sideRow" role="group" aria-label="캐릭터 위치">
+        <button type="button" class="btn" data-pside="left" aria-pressed="false">왼쪽</button>
+        <button type="button" class="btn" data-pside="center" aria-pressed="false">가운데</button>
+        <button type="button" class="btn" data-pside="right" aria-pressed="false">오른쪽</button>
+        <button id="flipBtn" type="button" class="btn" aria-pressed="false" title="캐릭터 그림 좌우 반전">좌우 반전</button>
+      </div>
+      <p class="cardGroup">함께 찍는 동물</p>
+      <div class="npcRow">
+        <div class="cardLayouts npcCount" role="group" aria-label="함께 찍는 동물 수">
+          <button type="button" class="btn" data-npc="0" aria-pressed="false">없음</button>
+          <button type="button" class="btn" data-npc="1" aria-pressed="false">1마리</button>
+          <button type="button" class="btn" data-npc="2" aria-pressed="false">2마리</button>
+          <button type="button" class="btn" data-npc="3" aria-pressed="false">3마리</button>
+        </div>
+        <div class="cardLayouts npcSet" role="group" aria-label="함께 찍는 동물 구성">
+          <button type="button" class="btn" data-npcset="season" aria-pressed="false" title="지금 시즌 동물 + 정보통신 동물">시즌 동물</button>
+          <button type="button" class="btn" data-npcset="ict" aria-pressed="false" title="안테나 토끼·와이파이 고양이·로봇 강아지·UTP 여우">정보통신 동물</button>
+        </div>
+      </div>
+      <p id="photoStatus" class="cardNote" role="status"></p>
+      <div class="cardActions photoActions">
+        <button id="shootBtn" class="btn primary" type="button">3·2·1 촬영</button>
+        <button id="photoSave" class="btn" type="button" disabled>사진 저장</button>
+        <button id="photoCard" class="btn" type="button" disabled>카드 만들기</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<div id="printArea" aria-hidden="true"><img id="printImg" alt=""></div>
+
+<div id="hint"></div>
+<div id="tip" hidden></div>
+<div id="toast" hidden role="status"></div>
+<div id="loading">캠퍼스 모형 불러오는 중</div>
+
+<script type="module" src="./src/decorate/app.js"></script>
+</body>
+</html>
