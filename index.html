@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ICT폴리텍대학 캠퍼스 3D 시뮬레이터</title>
-<meta name="description" content="ICT폴리텍대학 캠퍼스 건물 7개 동과 주변 경관의 3D 조감 모형. 증축 전후 비교, 시즌 꾸미기, 포토존 기념 사진, 엽서 카드.">
-<meta name="claude:search" content="ICT폴리텍대학 캠퍼스를 밝은 건축 모형판으로 보여 주는 3D 시뮬레이터 소개 페이지입니다. 받침판 위 캠퍼스 조감 그림에 건물별 층수 이름표, 증축 전후 비교 슬라이더, 시즌 꾸미기 낮·밤 화면, 포토존 기념 사진과 카드 예시가 있습니다. 건축 모형 쇼룸, 캠퍼스 투어 소개 페이지와 비슷합니다.">
+<meta name="description" content="ICT폴리텍대학 캠퍼스 건물 7개 동의 3D 모형. 시즌 8개 꾸미기, 포토존 기념 사진, 엽서 카드, 증축 전후 비교.">
+<meta name="claude:search" content="ICT폴리텍대학 캠퍼스 3D 시뮬레이터 소개 페이지입니다. 첫 화면은 접속 날짜의 시즌으로 꾸민 캠퍼스 모형 장면과 시즌 8개 미리보기, 그 아래 포토존 기념 사진과 카드 예시, 시즌 꾸미기 낮·밤 화면, 건물별 층수 이름표, 증축 전후 비교 슬라이더가 있습니다. 시즌 이벤트 소개 페이지, 캠퍼스 투어 소개 페이지와 비슷합니다.">
 <link rel="icon" href="img/icon.png">
 <link rel="apple-touch-icon" href="img/icon_180.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ICT폴리텍대학 캠퍼스 3D 시뮬레이터">
-<meta property="og:description" content="캠퍼스 건물 7개 동과 주변 경관의 3D 조감 모형. 증축 전후 비교, 시즌 꾸미기, 포토존 기념 사진.">
+<meta property="og:description" content="캠퍼스 건물 7개 동의 3D 모형. 시즌 8개 꾸미기, 포토존 기념 사진, 엽서 카드.">
 <meta property="og:url" content="https://sumilee-phd.github.io/ICT-campus3d/">
 <meta property="og:image" content="https://sumilee-phd.github.io/ICT-campus3d/img/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -20,10 +20,12 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* DESIGN: 건축 모형 쇼룸. 바탕은 렌더 배경과 같은 #f9f9f9, 글자는 CI 네이비, 강조색 CI 오렌지는 주 버튼에만.
-   글꼴은 Pretendard 한 계열(제목 800, 본문 400). 아티팩트는 cdn.jsdelivr.net/npm 글꼴만 허용. 간격은 8의 배수. */
+   글꼴은 Pretendard 한 계열(제목 800, 본문 400). 아티팩트는 cdn.jsdelivr.net/npm 글꼴만 허용. 간격은 8의 배수.
+   2026-12-13: 첫 화면을 시즌 무대(히어로 시안 A 구성)로. 시즌 장면 위 왼쪽에 제목, 아래에 시즌 8개 미리보기 도크.
+   밤 시즌(크리스마스·추석·할로윈)은 어두운 가림막에 흰 글자, 낮 시즌은 밝은 가림막에 네이비 글자. */
 :root{color-scheme:light;
  --bg:#f9f9f9;--surface:#fff;--ink:#1a1d40;--ink2:#3a3e5c;--muted:#666b80;--line:#e6e5e1;--soft:#f1f0ec;
- --navy:#1a1d40;--blue:#4e6294;--accent:#da5228;--accent-ink:#fff;--roof:#2f6b56;
+ --navy:#1a1d40;--blue:#4e6294;--accent:#da5228;--accent-ink:#fff;--roof:#2f6b56;--night:#0e1330;
  --r:16px;--r-sm:10px;--wrap:1200px;--pad:clamp(20px,4vw,40px);
  --h:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",sans-serif;
  --b:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",sans-serif;
@@ -35,7 +37,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 var(--b);w
 img{display:block;max-width:100%;height:auto}
 a{color:inherit}
 h1,h2,h3{font-family:var(--h);font-weight:800;margin:0;letter-spacing:-.025em;line-height:1.2;text-wrap:balance}
-.hero h1 small{font-weight:700;letter-spacing:-.01em}
 p{margin:0;text-wrap:pretty}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--pad)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
@@ -57,17 +58,49 @@ p{margin:0;text-wrap:pretty}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.pri:hover{background:#c4471f;border-color:#c4471f}
 .btn.sm{min-height:40px;padding:0 16px;font-size:15px;border-radius:10px}
-.btn svg{width:18px;height:18px;flex:none}
-
-/* 첫 화면 */
-.hero{padding:40px 0 0}
-.hero-txt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end}
-.eyebrow{font-size:15px;font-weight:600;color:var(--blue);margin-bottom:12px}
-.hero h1{font-size:clamp(34px,5vw,56px)}
-.hero h1 small{display:block;font-size:.5em;color:var(--ink2);margin-bottom:8px;letter-spacing:0}
-.lede{font-size:18px;color:var(--ink2);max-width:40em;margin-top:16px}
 .acts{display:flex;flex-wrap:wrap;gap:12px}
-.stage{position:relative;max-width:1600px;margin:8px auto 0}
+
+/* 첫 화면: 시즌 무대 */
+.hero{padding:16px 0 0}
+/* 높이는 16:9 비율(최소 600px). aspect-ratio는 최소 높이가 가로로 옮겨 가 좁은 화면에서 넘쳐 높이 식으로 씀 */
+.show{--sc:#1f7a4a;--hl:#ffb27a;position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:max(600px,calc(min(100vw - 2 * var(--pad),var(--wrap) - 2 * var(--pad)) * 9 / 16));border-radius:24px;overflow:hidden;background:var(--night);color:#fff;isolation:isolate}
+.show picture{position:absolute;inset:0;z-index:-2}
+.show picture img{width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.show.loading picture img{opacity:.55}
+.scrim{position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(90deg,rgba(14,19,48,.9) 0%,rgba(14,19,48,.66) 34%,rgba(14,19,48,0) 62%),linear-gradient(0deg,rgba(14,19,48,.72) 0%,rgba(14,19,48,0) 32%)}
+.show.day{--hl:var(--sc);background:#eef0ea;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.show.day .scrim{background:linear-gradient(90deg,rgba(249,249,249,.95) 0%,rgba(249,249,249,.78) 34%,rgba(249,249,249,0) 62%),linear-gradient(0deg,rgba(249,249,249,.82) 0%,rgba(249,249,249,0) 32%)}
+.copy{padding:40px 48px 0;max-width:600px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:600;line-height:1.4;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26)}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--hl)}
+.day .badge{background:#fff;border-color:var(--line);color:var(--ink2)}
+.show h1{margin-top:20px;font-size:clamp(40px,5.4vw,68px);line-height:1.12}
+.show h1 small{display:block;font-size:max(17px,.34em);font-weight:700;letter-spacing:-.01em;opacity:.86;margin-bottom:10px}
+.show h1 .sname{color:var(--hl)}
+.lede{font-size:18px;margin-top:16px;max-width:26em;color:rgba(255,255,255,.84)}
+.day .lede{color:var(--ink2)}
+.copy .acts{margin-top:28px}
+.show .btn:not(.pri){background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.4)}
+.show .btn:not(.pri):hover{border-color:#fff}
+.show.day .btn:not(.pri){background:#fff;color:var(--ink);border-color:var(--line)}
+.status{margin-top:16px;font-size:14px;font-weight:500;opacity:.86}
+.dock{margin:24px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;padding:6px;border-radius:18px;background:rgba(14,19,48,.5);border:1px solid rgba(255,255,255,.16)}
+@supports (backdrop-filter:blur(8px)){.dock{backdrop-filter:blur(10px)}}
+.day .dock{background:rgba(255,255,255,.8);border-color:var(--line)}
+.sea{position:relative;display:flex;flex-direction:column;gap:6px;padding:4px 4px 8px;border:0;border-radius:13px;background:transparent;color:inherit;font:600 14px/1.25 var(--b);cursor:pointer;text-align:center;transition:background .15s}
+.sea img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:9px;opacity:.82;transition:opacity .15s}
+.sea:hover img,.sea[aria-pressed=true] img{opacity:1}
+.sea:hover{background:rgba(255,255,255,.1)}
+.day .sea:hover{background:var(--soft)}
+.sea[aria-pressed=true]{background:#fff;color:var(--ink)}
+.day .sea[aria-pressed=true]{background:var(--navy);color:#fff}
+.sea .now{position:absolute;top:8px;left:8px;padding:1px 8px;border-radius:999px;background:var(--navy);color:#fff;font-size:12px;font-weight:700;line-height:1.5}
+.sea:focus-visible{outline-color:#fff}
+.day .sea:focus-visible{outline-color:var(--blue)}
+
+/* 건물 이름표(건물 구간 조감 그림) */
+.stage{position:relative;max-width:1600px;margin:32px auto 0}
 .stage picture,.stage img{width:100%}
 .pins{position:absolute;inset:0;pointer-events:none}
 .pin{--x:.5;--y:.5;position:absolute;left:calc(var(--x)*100%);top:calc(var(--y)*100%);width:28px;height:28px;margin:-14px 0 0 -14px;pointer-events:auto}
@@ -88,7 +121,7 @@ p{margin:0;text-wrap:pretty}
 .chip.ghost{background:transparent}
 .chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .chip[aria-pressed=true] em{color:#c8cbe0}
-.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:48px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:40px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .facts div{padding:24px 0 24px 24px;border-left:1px solid var(--line)}
 .facts div:first-child{border-left:0;padding-left:0}
 .facts b{display:block;font:800 32px/1.1 var(--h);letter-spacing:-.02em;color:var(--ink)}
@@ -105,6 +138,9 @@ p{margin:0;text-wrap:pretty}
 .note{font-size:14px;color:var(--muted);margin-top:16px}
 .frame{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--surface)}
 .cap{font-size:14px;color:var(--muted);margin-top:12px}
+.sec-head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px clamp(32px,5vw,64px);align-items:end}
+.sec-head p{color:var(--ink2);font-size:17px}
+.sec-head .acts{margin-top:20px}
 
 /* 증축 전후 */
 .steps{list-style:none;margin:24px 0 0;padding:0;border-top:1px solid var(--line)}
@@ -124,8 +160,6 @@ p{margin:0;text-wrap:pretty}
 .ba .lbl.l{left:16px}.ba .lbl.r{right:16px}
 
 /* 꾸미기 */
-.seasons{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;padding:0;list-style:none}
-.seasons li{font-size:14px;font-weight:500;padding:6px 12px;border-radius:8px;background:var(--soft);color:var(--ink2)}
 .dn{position:relative;aspect-ratio:16/10}
 .dn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .4s}
 .dn img.night{opacity:0}
@@ -140,8 +174,6 @@ p{margin:0;text-wrap:pretty}
 .photos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:40px}
 .photos figure{margin:0}
 .photos .frame img{width:100%;aspect-ratio:3/2;object-fit:cover}
-.photo-txt{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,64px);align-items:end}
-.photo-txt p{color:var(--ink2);font-size:17px}
 
 /* 제작 기준 */
 .basis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}
@@ -166,12 +198,13 @@ footer a{color:#fff}
  .rise.d1{animation-delay:.08s}.rise.d2{animation-delay:.16s}
  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 }
+@media (prefers-reduced-motion:reduce){.show picture img,.sea,.sea img{transition:none}}
 
 @media (max-width:1000px){
  .nav{display:none}
  .bar .btn{margin-left:auto}
- .hero-txt{grid-template-columns:1fr;gap:24px}
- .split,.split.rev,.photo-txt{grid-template-columns:1fr}
+ .dock{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .split,.split.rev,.sec-head{grid-template-columns:1fr}
  .split.rev .txt{order:0}
  .basis{grid-template-columns:1fr}
 }
@@ -179,8 +212,21 @@ footer a{color:#fff}
  .bar{height:64px;gap:12px}
  .brand img{height:26px}
  .brand span{display:none}
- .hero{padding-top:32px}
- .lede{font-size:17px}
+ .hero{padding-top:8px}
+ .hero .wrap{padding:0 12px}
+ .show{min-height:0;border-radius:20px}
+ .show picture{position:relative;order:2;z-index:0}
+ .show picture img{aspect-ratio:1/1;height:auto}
+ .scrim{display:none}
+ .copy{order:1;padding:24px 20px 20px;max-width:none}
+ .show h1{margin-top:14px;font-size:clamp(34px,10vw,44px)}
+ .lede{font-size:16px;margin-top:12px}
+ .copy .acts{margin-top:20px}
+ .copy .btn{flex:1 1 0;padding:0 12px}
+ .status{margin-top:12px}
+ .dock{order:3;margin:12px;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:104px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+ .dock::-webkit-scrollbar{display:none}
+ .sea{scroll-snap-align:start}
  .pin{left:calc(var(--mx)*100%);top:calc(var(--my)*100%)}
  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
  .facts div{padding:20px 0 20px 20px}
@@ -204,34 +250,108 @@ footer a{color:#fff}
    <span>캠퍼스 3D 시뮬레이터</span>
   </a>
   <nav class="nav" aria-label="구간">
-   <a href="#buildings">건물</a><a href="#growth">증축</a><a href="#decorate">꾸미기</a><a href="#photo">사진</a><a href="#basis">제작 기준</a>
+   <a href="#season">시즌</a><a href="#photo">사진</a><a href="#decorate">꾸미기</a><a href="#buildings">건물</a><a href="#growth">증축</a><a href="#basis">제작 기준</a>
   </nav>
-  <a class="btn pri sm" data-link="model" href="#buildings">모형 열기</a>
+  <a class="btn pri sm" data-link="decorate" href="#season">우리 학교 꾸미기</a>
  </div>
 </header>
 
 <main id="top">
- <section class="hero" id="buildings" aria-labelledby="h-title">
-  <div class="wrap hero-txt">
-   <div>
-    <p class="eyebrow rise">경기도 광주시 · 캠퍼스 3D 시뮬레이터</p>
-    <h1 id="h-title" class="rise d1"><small>ICT폴리텍대학</small>캠퍼스 3D 조감 모형</h1>
-    <p class="lede rise d2">학교 건물 7개 동과 운동장, 주변 경관을 현장 사진과 위성 사진 기준으로 옮긴 3D 모형입니다. 설치 없이 브라우저에서 회전·확대, 시즌 장식 배치, 기념 사진 촬영이 가능합니다.</p>
-   </div>
-   <div class="acts rise d2">
-    <a class="btn pri" data-link="model" href="#buildings">모형 둘러보기</a>
-    <a class="btn" data-link="decorate" href="#decorate">우리 학교 꾸미기</a>
+ <section class="hero" id="season" aria-labelledby="h-title">
+  <div class="wrap">
+   <div class="show rise" id="show">
+    <picture>
+     <source id="heroSrcM" media="(max-width:760px)" srcset="img/season/christmas_m.webp" width="1080" height="1080">
+     <img id="heroImg" src="img/season/christmas.webp" width="2400" height="1350" alt="크리스마스 배치를 놓은 캠퍼스 3D 모형의 밤 조명 장면: 운동장 트리와 선물 상자, 눈사람, 대학본부와 학생회관 옥상 산타 모자, 건물 둘레 전구 줄, 내리는 눈" fetchpriority="high">
+    </picture>
+    <div class="scrim"></div>
+    <div class="copy">
+     <p class="badge rise d1"><i aria-hidden="true"></i><span id="badgeTxt">지금 시즌</span></p>
+     <h1 id="h-title" class="rise d1"><small>ICT폴리텍대학 3D 시뮬레이터</small> <span class="sname" id="sname">크리스마스</span> 캠퍼스</h1>
+     <p class="lede rise d2">건물 7개 동의 3D 모형에서 시즌 장식과 포토존 기념 사진을 바로 만들 수 있습니다.</p>
+     <div class="acts rise d2">
+      <a class="btn pri" data-link="decorate" href="#season">우리 학교 꾸미기</a>
+      <a class="btn" data-link="model" href="#buildings">캠퍼스 둘러보기</a>
+     </div>
+     <p class="status" id="status" aria-live="polite">크리스마스 배치 · 눈 내리기 · 밤 조명</p>
+    </div>
+    <div class="dock rise d2" id="dock" role="group" aria-label="시즌 미리보기">
+     <button type="button" class="sea" data-season="newyear" aria-pressed="false"><img src="img/season/newyear_t.webp" width="360" height="240" alt="">설날</button>
+     <button type="button" class="sea" data-season="valentine" aria-pressed="false"><img src="img/season/valentine_t.webp" width="360" height="240" alt="">발렌타인데이</button>
+     <button type="button" class="sea" data-season="graduation" aria-pressed="false"><img src="img/season/graduation_t.webp" width="360" height="240" alt="">졸업</button>
+     <button type="button" class="sea" data-season="welcome" aria-pressed="false"><img src="img/season/welcome_t.webp" width="360" height="240" alt="">입학</button>
+     <button type="button" class="sea" data-season="children" aria-pressed="false"><img src="img/season/children_t.webp" width="360" height="240" alt="">어린이날</button>
+     <button type="button" class="sea" data-season="chuseok" aria-pressed="false"><img src="img/season/chuseok_t.webp" width="360" height="240" alt="">추석</button>
+     <button type="button" class="sea" data-season="halloween" aria-pressed="false"><img src="img/season/halloween_t.webp" width="360" height="240" alt="">할로윈</button>
+     <button type="button" class="sea" data-season="christmas" aria-pressed="true"><img src="img/season/christmas_t.webp" width="360" height="240" alt="">크리스마스</button>
+    </div>
    </div>
   </div>
+ </section>
 
-  <div class="stage rise d2">
+ <section class="sec" id="photo" aria-labelledby="h-photo">
+  <div class="wrap">
+   <div class="sec-head">
+    <div>
+     <p class="kicker">사진찍기 · 카드 만들기</p>
+     <h2 id="h-photo">포토존 기념 사진</h2>
+    </div>
+    <div>
+     <p>포토존 8곳 중 한 곳에서 포즈와 위치를 정해 촬영합니다. 함께 찍는 동물은 시즌 동물 8종, 정보통신 동물 4종입니다. 한 사진에 최대 3마리까지 배치할 수 있습니다. 촬영 사진은 파일 저장, 엽서 크기(148 × 100 mm) 카드 인쇄가 가능합니다.</p>
+     <div class="acts"><a class="btn" data-link="photo" href="#photo">포토존 열기</a></div>
+    </div>
+   </div>
+   <div class="photos">
+    <figure>
+     <div class="frame"><img src="img/photo.webp" width="1500" height="1000" alt="졸업 시즌 운동장 학사모 포토존 사진. 뛰어오르는 캐릭터, 졸업장을 든 학사모 부엉이, 노트북을 든 안테나 토끼 뒤로 전구 줄을 두른 제1공학관과 대학본부 간판." loading="lazy"></div>
+     <figcaption class="cap">졸업 시즌 · 운동장 학사모 포토존</figcaption>
+    </figure>
+    <figure>
+     <div class="frame"><img src="img/card.webp" width="1400" height="946" alt="크리스마스 카드. 산타 모자와 전구 줄로 장식한 대학본부, 트리와 눈사람 그림 아래 Merry Christmas 문구와 학교 로고." loading="lazy"></div>
+     <figcaption class="cap">크리스마스 카드 · 엽서 크기 인쇄용</figcaption>
+    </figure>
+   </div>
+  </div>
+ </section>
+
+ <section class="sec" id="decorate" aria-labelledby="h-deco">
+  <div class="wrap split rev">
+   <div class="txt">
+    <p class="kicker">우리 학교 꾸미기</p>
+    <h2 id="h-deco">시즌 꾸미기</h2>
+    <p>시즌 선택에 따라 장식 목록, 화면 효과(눈·꽃잎·색종이 등), 현수막 문구가 바뀝니다. 장식마다 위치 이동, 회전, 크기·색 변경이 가능합니다. 꾸민 상태는 브라우저에 저장됩니다. 완성 화면은 PNG 파일로 저장할 수 있습니다.</p>
+   </div>
+   <div>
+    <div class="frame dn" id="dn">
+     <img class="day" src="img/decorate_day.webp" width="1600" height="1000" alt="크리스마스 배치를 놓은 캠퍼스 모형 낮 화면. 운동장 트리, 건물 옥상 산타 모자, 전구 줄." loading="lazy">
+     <img class="night" src="img/decorate_night.webp" width="1600" height="1000" alt="같은 크리스마스 배치의 밤 조명 화면. 건물 둘레 전구 줄과 트리가 빛난다." loading="lazy">
+    </div>
+    <div class="row-cap">
+     <div class="seg" role="group" aria-label="화면 시간대">
+      <button type="button" data-dn="day" aria-pressed="true">낮</button>
+      <button type="button" data-dn="night" aria-pressed="false">밤 조명</button>
+     </div>
+     <p class="cap">크리스마스 배치 예시</p>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="sec" id="buildings" aria-labelledby="h-bldg">
+  <div class="wrap sec-head">
+   <div>
+    <p class="kicker">캠퍼스 모형</p>
+    <h2 id="h-bldg">건물 7개 동</h2>
+   </div>
+   <p>위성 사진 배치 기준의 조감 모형입니다. 점을 누르면 건물 이름과 층수가 나옵니다.</p>
+  </div>
+  <div class="stage">
    <picture>
     <source media="(max-width:760px)" srcset="img/hero_m.webp" width="1080" height="1080">
-    <img src="img/hero.webp" width="2400" height="1350" alt="받침판 위에 놓인 ICT폴리텍대학 캠퍼스 3D 모형을 북동쪽 위에서 내려다본 모습. 가운데 운동장을 대학본부·제1공학관, 행복관·학생회관, 제2공학관·산학협력관이 둘러싸고 있다." fetchpriority="high">
+    <img src="img/hero.webp" width="2400" height="1350" alt="받침판 위에 놓인 ICT폴리텍대학 캠퍼스 3D 모형을 북동쪽 위에서 내려다본 모습. 가운데 운동장을 대학본부·제1공학관, 행복관·학생회관, 제2공학관·산학협력관이 둘러싸고 있다." loading="lazy">
    </picture>
    <div class="pins" id="pins"></div>
   </div>
-
   <div class="wrap">
    <div class="bldg" id="chips" role="group" aria-label="건물별 층수">
     <span class="lab">건물별 층수</span>
@@ -242,6 +362,7 @@ footer a{color:#fff}
     <div><b>31종</b><span>장식</span></div>
     <div><b>8곳</b><span>포토존</span></div>
    </div>
+   <p style="margin-top:32px"><a class="btn" data-link="model" href="#buildings">캠퍼스 둘러보기</a></p>
   </div>
  </section>
 
@@ -273,54 +394,6 @@ footer a{color:#fff}
   </div>
  </section>
 
- <section class="sec" id="decorate" aria-labelledby="h-deco">
-  <div class="wrap split rev">
-   <div class="txt">
-    <p class="kicker">우리 학교 꾸미기</p>
-    <h2 id="h-deco">시즌 꾸미기</h2>
-    <p>시즌 선택에 따라 장식 목록, 화면 효과(눈·꽃잎·색종이 등), 현수막 문구가 바뀝니다. 장식마다 위치 이동, 회전, 크기·색 변경이 가능합니다. 꾸민 상태는 브라우저에 저장됩니다. 완성 화면은 PNG 파일로 저장할 수 있습니다.</p>
-    <ul class="seasons" aria-label="시즌 목록">
-     <li>설날</li><li>발렌타인데이</li><li>졸업</li><li>입학</li><li>어린이날</li><li>추석</li><li>할로윈</li><li>크리스마스</li>
-    </ul>
-   </div>
-   <div>
-    <div class="frame dn" id="dn">
-     <img class="day" src="img/decorate_day.webp" width="1600" height="1000" alt="크리스마스 배치를 놓은 캠퍼스 모형 낮 화면. 운동장 트리, 건물 옥상 산타 모자, 전구 줄." loading="lazy">
-     <img class="night" src="img/decorate_night.webp" width="1600" height="1000" alt="같은 크리스마스 배치의 밤 조명 화면. 건물 둘레 전구 줄과 트리가 빛난다." loading="lazy">
-    </div>
-    <div class="row-cap">
-     <div class="seg" role="group" aria-label="화면 시간대">
-      <button type="button" data-dn="day" aria-pressed="true">낮</button>
-      <button type="button" data-dn="night" aria-pressed="false">밤 조명</button>
-     </div>
-     <p class="cap">크리스마스 배치 예시</p>
-    </div>
-   </div>
-  </div>
- </section>
-
- <section class="sec" id="photo" aria-labelledby="h-photo">
-  <div class="wrap">
-   <div class="photo-txt">
-    <div>
-     <p class="kicker">사진찍기 · 카드 만들기</p>
-     <h2 id="h-photo">포토존 기념 사진</h2>
-    </div>
-    <p>포토존 8곳 중 한 곳에서 포즈와 위치를 정해 촬영합니다. 함께 찍는 동물은 시즌 동물 8종, 정보통신 동물 4종입니다. 한 사진에 최대 3마리까지 배치할 수 있습니다. 촬영 사진은 파일 저장, 엽서 크기(148 × 100 mm) 카드 인쇄가 가능합니다.</p>
-   </div>
-   <div class="photos">
-    <figure>
-     <div class="frame"><img src="img/photo.webp" width="1500" height="1000" alt="졸업 시즌 운동장 학사모 포토존 사진. 뛰어오르는 캐릭터, 졸업장을 든 학사모 부엉이, 노트북을 든 안테나 토끼 뒤로 전구 줄을 두른 제1공학관과 대학본부 간판." loading="lazy"></div>
-     <figcaption class="cap">졸업 시즌 · 운동장 학사모 포토존</figcaption>
-    </figure>
-    <figure>
-     <div class="frame"><img src="img/card.webp" width="1400" height="946" alt="크리스마스 카드. 산타 모자와 전구 줄로 장식한 대학본부, 트리와 눈사람 그림 아래 Merry Christmas 문구와 학교 로고." loading="lazy"></div>
-     <figcaption class="cap">크리스마스 카드 · 엽서 크기 인쇄용</figcaption>
-    </figure>
-   </div>
-  </div>
- </section>
-
  <section class="sec" id="basis" aria-labelledby="h-basis">
   <div class="wrap">
    <p class="kicker">모형 정보</p>
@@ -336,12 +409,12 @@ footer a{color:#fff}
  <section class="end" aria-labelledby="h-end">
   <div class="wrap">
    <div>
-    <h2 id="h-end">캠퍼스 3D 모형</h2>
-    <p>마우스 끌기로 회전, 휠 또는 두 손가락으로 확대</p>
+    <h2 id="h-end">시즌 캠퍼스 꾸미기</h2>
+    <p>장식 배치 · 포토존 기념 사진 · 엽서 카드 인쇄</p>
    </div>
    <div class="acts">
-    <a class="btn pri" data-link="model" href="#buildings">모형 둘러보기</a>
-    <a class="btn" data-link="decorate" href="#decorate">우리 학교 꾸미기</a>
+    <a class="btn pri" data-link="decorate" href="#season">우리 학교 꾸미기</a>
+    <a class="btn" data-link="model" href="#buildings">캠퍼스 둘러보기</a>
    </div>
   </div>
  </section>
@@ -358,11 +431,79 @@ footer a{color:#fff}
 {
  /* 시뮬레이터 공개 주소. 아티팩트에서는 이 주소의 새 탭으로 열고, 공개 저장소판(tools/build_pages.py)은 '' 로 바꿔 상대 주소로 연결합니다. */
  const SITE = '';
- const LINKS = { model: SITE + 'model/', decorate: SITE + 'model/decorate.html', s08: SITE + 'model/?s08' };
- document.querySelectorAll('[data-link]').forEach((a) => {
-  a.href = LINKS[a.dataset.link];
+ const $ = (id) => document.getElementById(id);
+
+ /* 시즌 8개(src/decorate/items.js SEASONS 순서·이름·효과). ink는 시즌 색, 입학·추석·어린이날·발렌타인데이는 밝은 바탕 글자 대비 4:1 이상이 되게 어둡게 조정.
+    night: 첫 화면 그림이 밤 조명 장면(추석·할로윈은 시즌 배치가 밤, 크리스마스는 같은 배치에 밤 조명을 켬). alt는 시즌 배치(app.js PRESETS)에 실제로 놓이는 장식. */
+ const SEASONS = [
+  { key: 'newyear', label: '설날', effect: '눈 내리기', ink: '#c8283a', alt: '청사초롱, 복주머니, 방패연, 전구 줄, 현수막, 내리는 눈' },
+  { key: 'valentine', label: '발렌타인데이', effect: '하트 날리기', ink: '#d63d6a', alt: '하트 조형물, 초콜릿 상자, 장미 꽃병, 전구 줄, 풍선, 날리는 하트' },
+  { key: 'graduation', label: '졸업', effect: '색종이 날리기', ink: '#22346b', alt: '옥상 학사모, 졸업장, 꽃다발, 전구 줄, 풍선, 날리는 색종이' },
+  { key: 'welcome', label: '입학', effect: '벚꽃잎 날리기', ink: '#c2457a', alt: '벚꽃나무, 튤립 화단, 학교 깃발, 풍선, 날리는 벚꽃잎' },
+  { key: 'children', label: '어린이날', effect: '색종이 날리기', ink: '#2477c0', alt: '무지개 아치, 열기구, 바람개비, 학교 깃발, 풍선, 날리는 색종이' },
+  { key: 'chuseok', label: '추석', effect: '반딧불이', ink: '#a8661a', night: true, alt: '보름달, 감나무, 송편, 청사초롱, 건물 둘레 전구 줄, 반딧불이' },
+  { key: 'halloween', label: '할로윈', effect: '낙엽 날리기', ink: '#7b3fb0', night: true, alt: '옥상 마녀 모자, 호박 등불, 유령, 박쥐 떼, 건물 둘레 전구 줄, 날리는 낙엽' },
+  { key: 'christmas', label: '크리스마스', effect: '눈 내리기', ink: '#1f7a4a', night: true, alt: '운동장 트리와 선물 상자, 눈사람, 대학본부와 학생회관 옥상 산타 모자, 건물 둘레 전구 줄, 내리는 눈' }
+ ];
+ const SEASON_BY = Object.fromEntries(SEASONS.map((s) => [s.key, s]));
+ /* 접속 날짜의 시즌: 꾸미기 페이지 seasonForDate(src/decorate/items.js)와 같은 규칙 */
+ const seasonForDate = (d) => {
+  const md = (d.getMonth() + 1) * 100 + d.getDate();
+  if (md <= 210) return 'newyear';
+  if (md <= 220) return 'valentine';
+  if (md <= 229) return 'graduation';
+  if (md <= 410) return 'welcome';
+  if (md <= 630) return 'children';
+  if (md <= 1010) return 'chuseok';
+  if (md <= 1110) return 'halloween';
+  return 'christmas';
+ };
+ const today = seasonForDate(new Date());
+ let cur = today;
+
+ /* 버튼 주소: 꾸미기는 고른 시즌의 배치로(?preset=), 밤 장면 시즌은 밤 조명을 켠 채로(&night), 포토존은 대학본부 간판 포토존을 연 채로 */
+ const decoUrl = (extra = '') => SITE + 'model/decorate.html?preset=' + cur + (SEASON_BY[cur].night ? '&night' : '') + extra;
+ const LINKS = { model: () => SITE + 'model/', s08: () => SITE + 'model/?s08', decorate: () => decoUrl(), photo: () => decoUrl('&zone=sign') };
+ const applyLinks = () => document.querySelectorAll('[data-link]').forEach((a) => {
+  a.href = LINKS[a.dataset.link]();
   if (SITE) { a.target = '_blank'; a.rel = 'noopener'; }
  });
+
+ /* 시즌 무대: 도크에서 고른 시즌의 그림을 미리 받은 뒤 바꿔 끼움(모바일은 정사각형 그림) */
+ const show = $('show'), heroImg = $('heroImg'), heroSrcM = $('heroSrcM');
+ const dockBtns = [...document.querySelectorAll('.sea')];
+ const mqM = matchMedia('(max-width:760px)');
+ let token = 0;
+ const paint = (s) => {
+  heroSrcM.srcset = `img/season/${s.key}_m.webp`;
+  heroImg.src = `img/season/${s.key}.webp`;
+  heroImg.alt = `${s.label} 배치를 놓은 캠퍼스 3D 모형${s.night ? '의 밤 조명 장면' : ''}: ${s.alt}`;
+  show.classList.toggle('day', !s.night);
+  show.style.setProperty('--sc', s.ink);
+  $('sname').textContent = s.label;
+  $('badgeTxt').textContent = s.key === today ? '지금 시즌' : '시즌 미리보기';
+  $('status').textContent = `${s.label} 배치 · ${s.effect}${s.night ? ' · 밤 조명' : ''}`;
+  show.classList.remove('loading');
+ };
+ const pick = (key, first = false) => {
+  const s = SEASON_BY[key]; cur = key;
+  dockBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.season === key)));
+  applyLinks();
+  if (first) { paint(s); return; }
+  const t = ++token;
+  show.classList.add('loading');
+  const pre = new Image();
+  pre.onload = pre.onerror = () => { if (t === token) paint(s); };
+  pre.src = mqM.matches ? `img/season/${key}_m.webp` : `img/season/${key}.webp`;
+ };
+ dockBtns.forEach((b) => {
+  if (b.dataset.season === today) b.insertAdjacentHTML('afterbegin', '<span class="now">지금</span>');
+  b.addEventListener('click', () => { if (b.dataset.season !== cur) pick(b.dataset.season); });
+ });
+ /* 정적 HTML은 크리스마스. 다른 시즌 날짜면 그 시즌으로, 같으면 버튼 주소만 */
+ if (today !== 'christmas') pick(today, true); else applyLinks();
+ const nowBtn = dockBtns.find((b) => b.dataset.season === today);
+ if (mqM.matches && nowBtn) $('dock').scrollLeft = Math.max(0, nowBtn.offsetLeft - 12);
 
  /* 건물 이름표: 렌더 때 계산한 지붕 가운데 자리(x·y 데스크톱 그림, mx·my 모바일 자른 그림, 0~1 비율) */
  const PINS = [
@@ -374,7 +515,7 @@ footer a{color:#fff}
   { name: '제2공학관', floors: '5층', x: .7059, y: .3302, mx: .7809, my: .3302 },
   { name: '산학협력관', floors: '6층', x: .6409, y: .384, mx: .6653, my: .384 }
  ];
- const pinsEl = document.getElementById('pins'), chipsEl = document.getElementById('chips');
+ const pinsEl = $('pins'), chipsEl = $('chips');
  const pinEls = [], chipEls = [];
  const setActive = (i) => {
   pinEls.forEach((p, k) => p.classList.toggle('on', k === i));
@@ -403,24 +544,23 @@ footer a{color:#fff}
  allBtn.addEventListener('click', () => { all = !all; pinsEl.classList.toggle('all', all); allBtn.setAttribute('aria-pressed', String(all)); });
  chipsEl.appendChild(allBtn);
  /* 모바일 자른 그림에서 왼쪽 끝 이름표는 오른쪽으로 펼침 */
- const mq = matchMedia('(max-width:760px)');
- const edge = () => pinEls.forEach((p, i) => p.classList.toggle('edge-l', mq.matches ? PINS[i].mx < .15 : PINS[i].x < .08));
- edge(); mq.addEventListener('change', edge);
+ const edge = () => pinEls.forEach((p, i) => p.classList.toggle('edge-l', mqM.matches ? PINS[i].mx < .15 : PINS[i].x < .08));
+ edge(); mqM.addEventListener('change', edge);
 
  /* 증축 전후 비교 */
- const ba = document.getElementById('ba'), range = document.getElementById('ba-range');
+ const ba = $('ba'), range = $('ba-range');
  const setPos = () => ba.style.setProperty('--pos', range.value + '%');
  range.addEventListener('input', setPos); setPos();
 
  /* 꾸미기 낮·밤 */
- const dn = document.getElementById('dn');
+ const dn = $('dn');
  document.querySelectorAll('[data-dn]').forEach((b) => b.addEventListener('click', () => {
   dn.classList.toggle('is-night', b.dataset.dn === 'night');
   document.querySelectorAll('[data-dn]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
  }));
 
  /* 머리띠 경계선·현재 구간 표시 */
- const bar = document.getElementById('top-bar');
+ const bar = $('top-bar');
  const navLinks = [...document.querySelectorAll('.nav a')];
  /* 화면 위에서 40% 선을 지난 마지막 구간을 현재 구간으로 */
  const secs = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
@@ -429,9 +569,9 @@ footer a{color:#fff}
   ticking = false;
   bar.classList.toggle('scrolled', scrollY > 8);
   const line = innerHeight * 0.4;
-  let cur = secs[0];
-  for (const s of secs) if (s.getBoundingClientRect().top <= line) cur = s;
-  navLinks.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + cur.id));
+  let curSec = secs[0];
+  for (const s of secs) if (s.getBoundingClientRect().top <= line) curSec = s;
+  navLinks.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + curSec.id));
  };
  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
  addEventListener('resize', onScroll); onScroll();
