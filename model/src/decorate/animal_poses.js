@@ -1,4 +1,4 @@
-// tools/cut_animals.py가 만든 목록(손으로 고치지 않음) — 함께 찍는 동물 12종 × 4방향
+// tools/cut_animals.py가 만든 목록(손으로 고치지 않음) — 함께 찍는 동물 12종 × 4방향 + 추가 포즈(pose)
 export const ANIMAL_POSES = [
  {
   "key": "rabbit_f",
@@ -623,5 +623,33 @@ export const ANIMAL_POSES = [
   "fh": 1.033,
   "fx": 0.558,
   "fw": 0.439
+ },
+ {
+  "key": "owl_capthrow_f",
+  "animal": "owl",
+  "label": "학사모 부엉이",
+  "season": "graduation",
+  "view": "front",
+  "pose": "capthrow",
+  "file": "../assets/animal_owl_capthrow_f.webp",
+  "w": 511,
+  "h": 640,
+  "fh": 1.179,
+  "fx": 0.471,
+  "fw": 0.409
+ },
+ {
+  "key": "antenna_rabbit_capthrow_f",
+  "animal": "antenna_rabbit",
+  "label": "안테나 토끼",
+  "season": "ict",
+  "view": "front",
+  "pose": "capthrow",
+  "file": "../assets/animal_antenna_rabbit_capthrow_f.webp",
+  "w": 621,
+  "h": 640,
+  "fh": 1.155,
+  "fx": 0.502,
+  "fw": 0.256
  }
 ];

@@ -1937,7 +1937,7 @@ const chibiLoading = new Map();
 const chibiLoaded = new Map();
 function chibiImage(meta) {
   if (!chibiLoading.has(meta.key)) {
-    chibiLoading.set(meta.key, loadImage(meta.file).then((img) => { if (img) chibiLoaded.set(meta.key, img); return img; }));
+    chibiLoading.set(meta.key, loadImage(meta.file).then((img) => { if (img) chibiLoaded.set(meta.key, img); else chibiLoading.delete(meta.key); return img; }));   // 못 불러오면 다음에 다시 시도
   }
   return chibiLoading.get(meta.key);
 }
@@ -2008,9 +2008,27 @@ const NPC_SETS = {
 const ANIMAL_BY_KEY = Object.fromEntries(ANIMAL_POSES.map((p) => [p.key, p]));
 const ANIMAL_SIZE = 0.7;               // 동물 그림 키 = 서 있는 자리 키 × fh(캐릭터 기준 키 대비 원본 그림 높이) × 이 배율 → 캐릭터 옆 작은 동물
 const NPC_DEPTH = [0.9, 0.86, 0.82];   // 캐릭터 대비 깊이 배율(가까운 동물부터)
-function npcPicks(set, n) {
-  const own = ANIMAL_POSES.find((p) => p.season === season)?.animal;
-  const list = set === 'ict' ? ICT_ANIMALS : [own, ...ICT_ANIMALS].filter(Boolean);
+// 정보통신 동물 4종은 무작위 순서(운영자 매니페스트 ref/캐릭터/animal-npc-manifest.js의 randomIctNpc와 같은 뜻, 2026-12-12).
+// 사진찍기 창을 열 때와 구성 버튼을 누를 때만 새로 섞고 그 순서를 저장해 미리보기·촬영·카드가 같은 동물을 씀(섞기 전에는 기본 순서)
+function shuffledIct() {
+  const a = [...ICT_ANIMALS];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function ictOrder() {
+  const o = cardPrefs.photo?.ictOrder;
+  return Array.isArray(o) && o.length === ICT_ANIMALS.length && ICT_ANIMALS.every((k) => o.includes(k)) ? o : ICT_ANIMALS;
+}
+const animalLabel = (name) => ANIMAL_POSES.find((p) => p.animal === name)?.label || name;
+// pose = 캐릭터 포즈 키: 같은 포즈 그림(추가 포즈, 예: 학사모 던지기 부엉이·안테나 토끼)이 있는 정보통신 동물을 먼저 뽑음
+function npcPicks(set, n, pose = null) {
+  const own = ANIMAL_POSES.find((p) => !p.pose && p.season === season)?.animal;
+  const has = (a) => (pose && ANIMAL_POSES.some((p) => p.animal === a && p.pose === pose) ? 1 : 0);
+  const ict = pose ? [...ictOrder()].sort((a, b) => has(b) - has(a)) : ictOrder();
+  const list = set === 'ict' ? ict : [own, ...ict].filter(Boolean);
   return list.slice(0, Math.max(0, Math.min(NPC_MAX, n | 0)));
 }
 // 동물 그림은 처음 쓸 때 4방향을 한 번에 불러 둠
@@ -2031,44 +2049,58 @@ function animalView(meta, d, flip = false) {
   if (v === 'left' || v === 'right' || v === 'side') return d > 0 ? 'left' : 'right';   // 캐릭터 쪽을 봄
   return 'front';
 }
-function animalSprite(name, view) {
-  const m = ANIMAL_BY_KEY[`${name}_${view[0]}`] || ANIMAL_BY_KEY[`${name}_f`];
+// 캐릭터와 같은 포즈·방향의 추가 그림이 있으면 그 그림(예: 캐릭터 학사모 던지기 앞모습 → 부엉이도 학사모 던지기), 없으면 기본 4방향
+function animalSprite(name, view, pose = null) {
+  const m = (pose && ANIMAL_BY_KEY[`${name}_${pose}_${view[0]}`]) || ANIMAL_BY_KEY[`${name}_${view[0]}`] || ANIMAL_BY_KEY[`${name}_f`];
   const img = m && animalLoaded.get(m.key);
   return img ? { ...m, img } : null;
 }
-// 자리: 캐릭터가 왼쪽이면 오른쪽으로, 오른쪽이면 왼쪽으로, 가운데면 양쪽 번갈아.
-// 맨 끝 사람이 사진 밖으로 나가면 그 쪽 간격을 좁혀 다시 세움. bounds: 사람이 설 수 있는 가로 범위(비율, 사진 가득 카드는 왼쪽 아래 글자 자리를 비움)
+// 자리: 캐릭터가 왼쪽이면 오른쪽으로, 오른쪽이면 왼쪽으로, 가운데면 양쪽 번갈아. bounds: 동물이 설 수 있는 가로 범위(비율, 사진 가득 카드는 왼쪽 아래 글자 자리를 비움)
+// 간격(2026-12-12 운영자 「겹침 줄이기」): 고정 간격(키 × 0.4, 사진 밖으로 나가면 0.2까지 좁힘) 대신 그림 폭 기준.
+// 캐릭터 몸 가장자리(발 자리 ± 키 × 0.18)에서 시작해, 이웃 그림의 마주 보는 끝(발 자리에서 그림 끝까지 거리)을 NPC_GAP 비율로 띄움.
+// 동물 그림은 몸에 꼭 맞게 잘려 있어 그림 끝이 맞닿는 1.0이 기본(첫 시험 0.8은 예전 고정 간격과 거의 같아 겹침이 그대로였음).
+// 캐릭터 몸 반폭 키 × 0.18 = 운영자가 괜찮다고 한 아치탑 사진(캐릭터 그림과 첫 동물이 약 40화소 겹침)과 비슷하게, 포즈와 관계없이 같은 값(학사모 던지기·점프처럼 그림이나 발 폭이 달라도).
+// 맨 끝 그림이 사진 밖으로 나가면 그 쪽 간격을 NPC_GAP_MIN까지 좁히고, 그래도 나가면 동물 크기를 NPC_SHRINK_MIN까지 함께 줄임
+// (고치기 전 포토존 8곳 사진 out/photo/animal3/before/, 고친 뒤 after/)
 const npcDirs = (side, n) => Array.from({ length: n }, (_, i) => (side === 'left' ? 1 : side === 'right' ? -1 : i % 2 ? -1 : 1));
+const NPC_GAP = 1;            // 마주 보는 두 그림 끝 거리의 몇 배만큼 띄우는지(1 = 그림 끝이 맞닿음)
+const NPC_GAP_MIN = 0.75;     // 자리가 모자랄 때 좁히는 한도
+const NPC_SHRINK_MIN = 0.8;   // 그래도 모자랄 때 동물 크기를 줄이는 한도
 function npcBoxes(mb, rect, side, sprites, zone = null, bounds = [0, 1], horizonY = null) {
   const unit = rect.h * 0.62 * (zone?.scale || 1);   // 캐릭터 기준 키
   const headY = mb.full ? mb.ground - mb.base : rect.y + rect.h - mb.base;
   const footMain = headY + unit;   // 캐릭터 발 줄
   const hz = horizonY != null && horizonY < footMain - 4 ? horizonY : null;
   const dirs = npcDirs(side, sprites.length);
-  const cnt = { 1: dirs.filter((x) => x === 1).length, '-1': dirs.filter((x) => x === -1).length };
-  const steps = { 1: unit * 0.4, '-1': unit * 0.4 };
-  const place = () => {
-    const seen = { 1: 0, '-1': 0 };
+  const charHalf = unit * 0.18;   // 캐릭터 몸 반폭
+  const limit = { 1: rect.x + rect.w * Math.min(0.99, bounds[1]), '-1': rect.x + rect.w * Math.max(0.01, bounds[0]) };
+  const place = (gap, size) => {
+    const edge = { 1: mb.footX + charHalf, '-1': mb.footX - charHalf };   // 쪽마다 앞 그림이 끝난 자리
     return sprites.map((m, i) => {
       const d = dirs[i];
-      seen[d] += 1;
-      const cx = mb.footX + d * seen[d] * steps[d];
       const stand = unit * NPC_DEPTH[i];
       const ground = hz != null ? hz + (footMain - hz) * NPC_DEPTH[i] : headY + stand;
-      const h = stand * (m.fh || 1) * ANIMAL_SIZE;
+      const h = stand * (m.fh || 1) * ANIMAL_SIZE * size;
       const w = (h * m.w) / m.h;
-      return { x: cx - w * (m.fx ?? 0.5), y: ground - h, w, h, full: true, ground, lift: 0, base: stand * ANIMAL_SIZE, footX: cx, footW: w * (m.fw ?? 0.6), dir: d };
+      const fx = m.flip ? 1 - (m.fx ?? 0.5) : (m.fx ?? 0.5);
+      const near = d > 0 ? w * fx : w * (1 - fx);   // 발 자리 → 캐릭터 쪽 그림 끝
+      const cx = edge[d] + d * near * gap[d];
+      edge[d] = cx + d * (w - near) * gap[d];
+      return { x: cx - w * fx, y: ground - h, w, h, full: true, ground, lift: 0, base: stand * ANIMAL_SIZE * size, footX: cx, footW: w * (m.fw ?? 0.6), dir: d };
     });
   };
-  let boxes = place();
-  for (const d of [1, -1]) {
-    if (!cnt[d]) continue;
+  const over = (boxes, d) => {
     const ends = boxes.filter((b) => b.dir === d);
-    const over = d > 0 ? Math.max(...ends.map((b) => b.x + b.w)) - (rect.x + rect.w * Math.min(0.99, bounds[1])) : rect.x + rect.w * Math.max(0.01, bounds[0]) - Math.min(...ends.map((b) => b.x));
-    if (over > 0) steps[d] = Math.max(unit * 0.2, steps[d] - over / cnt[d]);
+    if (!ends.length) return 0;
+    return d > 0 ? Math.max(...ends.map((b) => b.x + b.w)) - limit[1] : limit['-1'] - Math.min(...ends.map((b) => b.x));
+  };
+  const gap = { 1: NPC_GAP, '-1': NPC_GAP };
+  let size = 1;
+  for (const d of [1, -1]) {
+    while (gap[d] > NPC_GAP_MIN + 1e-6 && over(place(gap, size), d) > 0) gap[d] = Math.max(NPC_GAP_MIN, gap[d] - 0.05);
   }
-  boxes = place();
-  return boxes;
+  while (size > NPC_SHRINK_MIN + 1e-6 && [1, -1].some((d) => over(place(gap, size), d) > 0)) size = Math.max(NPC_SHRINK_MIN, size - 0.05);
+  return place(gap, size);
 }
 // 캐릭터와 함께 찍는 동물: 먼 동물부터 그리고 캐릭터를 맨 앞에. names = 동물 이름(그림은 animalImages로 미리 불러 둠), main.look = 지평선을 따올 포토존(없으면 main.zone).
 // 돌려주는 left·right = 무리 전체의 가로 범위
@@ -2076,12 +2108,17 @@ function drawPeople(g, rect, main, names = [], bounds = [0, 1]) {
   const mb = chibiBox(main.meta, rect, main.side, main.flip, main.zone);
   const look = main.look || main.zone;
   const dirs = npcDirs(main.side, names.length);
-  const sprites = names.map((n, i) => animalSprite(n, animalView(main.meta, dirs[i], main.flip))).filter(Boolean);
+  // 추가 포즈 그림(학사모 던지기)은 캐릭터 왼쪽에 서면 좌우 반전: 던진 학사모가 캐릭터 머리 쪽이 아닌 바깥쪽으로 날아가게(2026-12-12 시험 촬영)
+  const sprites = names.map((n, i) => {
+    const s = animalSprite(n, animalView(main.meta, dirs[i], main.flip), main.meta?.pose);
+    if (s) s.flip = !!s.pose && dirs[i] < 0;
+    return s;
+  }).filter(Boolean);
   // 지평선: 사진 배경은 이 칸 크기로 찍은 포토존 사진(captureScene) — 수평 카메라 + 렌즈 이동이라 지평선 = 칸 위에서 높이 × shift / 2
   const pose = sprites.length && look?.pose ? look.pose(rect.w / rect.h) : null;
   const horizonY = pose ? rect.y + (rect.h * Math.max(1, pose.shift || 1)) / 2 : null;
   const boxes = sprites.length ? npcBoxes(mb, rect, main.side, sprites, main.zone, bounds, horizonY) : [];
-  for (let i = boxes.length - 1; i >= 0; i--) paintFigure(g, sprites[i].img, boxes[i], rect, false);
+  for (let i = boxes.length - 1; i >= 0; i--) paintFigure(g, sprites[i].img, boxes[i], rect, !!sprites[i].flip);
   if (main.img) paintFigure(g, main.img, mb, rect, main.flip);
   const all = [mb, ...boxes];
   return { main: mb, npcs: boxes, left: Math.min(...all.map((b) => b.x)), right: Math.max(...all.map((b) => b.x + b.w)) };
@@ -2614,7 +2651,7 @@ function cardChibi() {
     return null;
   }
   const zone = cardPrefs.view === 'photo' ? ZONE_BY_KEY[cardPrefs.photo.zone] : null;
-  const npcs = zone ? npcPicks(npcSetKey(), npcCount()) : [];   // 함께 찍는 동물(이름)
+  const npcs = zone ? npcPicks(npcSetKey(), npcCount(), meta.pose) : [];   // 함께 찍는 동물(이름)
   if (npcs.length && !animalReady(npcs)) animalImages(npcs).then(() => { if ($('cardDlg').open && cardPrefs.view === 'photo') drawCard(); });
   return { meta, img, side: cardPrefs.photo.side || 'right', flip: !!cardPrefs.photo.flip, zone, npcs };
 }
@@ -2629,7 +2666,7 @@ const PP = cardPrefs.photo;
 if (!ZONE_BY_KEY[PP.zone]) PP.zone = 'sign';
 if (!PHOTO_SIDES.includes(PP.side)) PP.side = ZONE_BY_KEY[PP.zone].side;
 if (!POSE_BY_KEY[PP.pose]) delete PP.pose;
-const photoState = { view: 'front', bg: new Map(), thumbs: null, final: null, busy: false, tok: 0 };
+const photoState = { view: 'front', bg: new Map(), thumbs: null, final: null, busy: false, tok: 0, run: 0 };   // run: 촬영 번호(창을 닫으면 바뀌어 진행 중 촬영이 멈춤)
 // 함께 찍는 동물 수·구성: 고르지 않았으면 포토존 기본값(예전 저장값 friends·family는 시즌 동물로)
 function npcCount() {
   return Number.isInteger(PP.npc) ? Math.max(0, Math.min(NPC_MAX, PP.npc)) : ZONE_BY_KEY[PP.zone]?.npc?.n ?? 0;
@@ -2637,7 +2674,7 @@ function npcCount() {
 function npcSetKey() {
   return NPC_SETS[PP.npcSet] ? PP.npcSet : NPC_SETS[ZONE_BY_KEY[PP.zone]?.npc?.set] ? ZONE_BY_KEY[PP.zone].npc.set : 'season';
 }
-const npcNow = () => npcPicks(npcSetKey(), npcCount());
+const npcNow = () => npcPicks(npcSetKey(), npcCount(), photoPose()?.pose);
 
 // 포즈 순서: 지금 시즌 포즈 → 모든 시즌용(인사하기 등) → 다른 시즌(시즌 순서대로)
 function posesFor(view) {
@@ -2758,7 +2795,7 @@ async function drawPhotoPreview() {
   const bg = zoneBg(zone, 900, 600);
   g.drawImage(bg, 0, 0, c.width, c.height);
   const n = npcCount();
-  $('photoStatus').textContent = `${zone.label} · ${zone.desc}` + (n ? ` · ${NPC_SETS[npcSetKey()].label} ${n}마리 함께` : '') + (bg.hiddenCount ? ` · 앞을 가리는 장식 ${bg.hiddenCount}개 빼고 촬영` : '');
+  $('photoStatus').textContent = `${zone.label} · ${zone.desc}` + (n ? ` · ${NPC_SETS[npcSetKey()].label} ${n}마리 함께(${npcNow().map(animalLabel).join('·')})` : '') + (bg.hiddenCount ? ` · 앞을 가리는 장식 ${bg.hiddenCount}개 빼고 촬영` : '');
   const meta = photoPose();
   if (!meta) return;
   const tok = ++photoState.tok;
@@ -2770,9 +2807,10 @@ async function drawPhotoPreview() {
   drawPeople(g, { x: 0, y: 0, w: c.width, h: c.height }, { img, meta, side: PP.side, flip: !!PP.flip, zone }, npcs);
 }
 
-async function composePhoto() {
-  const zone = ZONE_BY_KEY[PP.zone];
-  const meta = photoPose();
+// shot: 3·2·1을 누른 순간의 설정(포토존·포즈·위치·좌우 반전·동물). 없으면 지금 설정(확인기 zone_final.mjs)
+async function composePhoto(shot = null) {
+  const s = shot || { zone: ZONE_BY_KEY[PP.zone], meta: photoPose(), side: PP.side, flip: !!PP.flip, npcs: npcNow() };
+  const { zone, meta, npcs } = s;
   const bg = captureScene(PHOTO_W, PHOTO_H, zone.pose(PHOTO_W / PHOTO_H));
   const c = document.createElement('canvas');
   c.width = PHOTO_W;
@@ -2780,12 +2818,11 @@ async function composePhoto() {
   const g = c.getContext('2d');
   g.drawImage(bg, 0, 0);
   const img = meta ? await chibiImage(meta) : null;
-  const npcs = npcNow();
   await animalImages(npcs);
-  if (img) drawPeople(g, { x: 0, y: 0, w: PHOTO_W, h: PHOTO_H }, { img, meta, side: PP.side, flip: !!PP.flip, zone }, npcs);
+  if (img) drawPeople(g, { x: 0, y: 0, w: PHOTO_W, h: PHOTO_H }, { img, meta, side: s.side, flip: s.flip, zone }, npcs);
   // 학교 로고: 캐릭터와 겹치지 않는 위쪽 구석
   // 간판처럼 위쪽 구석에 찍는 대상이 있는 포토존은 zone.logo로 로고 구석을 고정
-  const lx = PP.side === 'left' ? 'right' : 'left';
+  const lx = s.side === 'left' ? 'right' : 'left';
   const lxz = zone.logo || lx;
   drawLogoPill(g, lxz === 'right' ? PHOTO_W - 40 : 40, 36, 70, lxz);
   return c;
@@ -2835,13 +2872,42 @@ function shutterSound() {
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// 3·2·1 촬영(2026-12-12 보강): 누른 순간의 포토존·포즈·위치·동물로 찍고, 3·2·1 동안 설정 칸을 잠금.
+// 창을 닫으면(Esc·바깥 누르기 포함) 촬영을 멈춤. 캐릭터 그림을 못 불러오면 빈 사진을 만들지 않고 알림
+const PHOTO_LOCK = '#zoneList, #blockBtn, #poseViews, #poseList, #photoDlg .sideRow, #photoDlg .npcRow';
+function setPhotoLock(on) {
+  document.querySelectorAll(PHOTO_LOCK).forEach((el) => { el.inert = on; el.classList.toggle('locked', on); });
+}
+function stopShot() {
+  photoState.run++;
+  if (!photoState.busy) return;
+  photoState.busy = false;
+  $('photoCount').hidden = true;
+  setPhotoLock(false);
+  $('shootBtn').disabled = false;
+  syncPhotoUI();
+}
 async function shootPhoto() {
   if (photoState.busy) return;
+  const run = ++photoState.run;
+  const alive = () => run === photoState.run && $('photoDlg').open;
+  const shot = { zone: ZONE_BY_KEY[PP.zone], meta: photoPose(), side: PP.side, flip: !!PP.flip, npcs: npcNow() };
   photoState.busy = true;
   photoState.final = null;
+  setPhotoLock(true);
   setPhotoStep(3);
   for (const id of ['shootBtn', 'photoSave', 'photoCard']) $(id).disabled = true;
+  // 캐릭터·동물 그림을 3·2·1 전에 불러 둠
+  const img = shot.meta ? await chibiImage(shot.meta) : null;
+  await animalImages(shot.npcs);
+  if (!alive()) return;
+  if (shot.meta && !img) {
+    stopShot();
+    $('photoStatus').textContent = `캐릭터 그림(${shot.meta.label}) 불러오기 실패 · 인터넷 연결 확인 후 3·2·1 촬영을 다시 누르면 다시 불러옴`;
+    return;
+  }
   await drawPhotoPreview();
+  if (!alive()) return;
   const count = $('photoCount');
   const step = photoState.stepMs || 800;   // 확인기는 짧게
   for (const n of [3, 2, 1]) {
@@ -2852,6 +2918,7 @@ async function shootPhoto() {
     count.classList.add('pop');
     beep(n === 1 ? 880 : 660);
     await wait(step);
+    if (!alive()) return;
   }
   count.hidden = true;
   shutterSound();
@@ -2859,12 +2926,15 @@ async function shootPhoto() {
   flash.classList.remove('go');
   void flash.offsetWidth;
   flash.classList.add('go');
-  photoState.final = await composePhoto();
+  const final = await composePhoto(shot);
+  if (!alive()) return;
+  photoState.final = final;
   await drawPhotoPreview();
   photoState.busy = false;
+  setPhotoLock(false);
   $('shootBtn').disabled = false;
   syncPhotoUI();
-  $('photoStatus').textContent = `${ZONE_BY_KEY[PP.zone].label} · ${photoPose()?.label || ''} 촬영 완료 · ${PHOTO_W} × ${PHOTO_H}`;
+  $('photoStatus').textContent = `${shot.zone.label} · ${shot.meta?.label || ''} 촬영 완료 · ${PHOTO_W} × ${PHOTO_H}`;
 }
 
 function savePhotoShot() {
@@ -2896,6 +2966,8 @@ function openPhoto() {
   // 시즌이 바뀌었으면 그 시즌 첫 포즈로
   if (!cur || (cur.season && cur.season !== season && posesFor(photoState.view).some((p) => p.season === season))) delete PP.pose;
   $('photoStatus').textContent = `${SEASON_BY_KEY[season].label} 시즌 포즈가 앞에 나옴`;
+  PP.ictOrder = shuffledIct();   // 함께 찍는 정보통신 동물: 창을 열 때마다 새로 뽑음
+  saveCardPrefs();
   $('photoDlg').showModal();
   renderZoneThumbs();
   renderPoseList();
@@ -2952,6 +3024,7 @@ document.querySelectorAll('#photoDlg [data-npc]').forEach((b) => b.addEventListe
 }));
 document.querySelectorAll('#photoDlg [data-npcset]').forEach((b) => b.addEventListener('click', () => {
   PP.npcSet = b.dataset.npcset;
+  PP.ictOrder = shuffledIct();   // 구성 버튼을 다시 누르면 정보통신 동물을 새로 뽑음
   if (!npcCount()) PP.npc = 2;   // 없음 상태에서 구성을 고르면 2마리
   saveCardPrefs();
   photoState.final = null;
@@ -2968,6 +3041,11 @@ $('blockBtn').addEventListener('click', () => {
 });
 $('takeBtn').addEventListener('click', openPhoto);
 $('photoClose').addEventListener('click', () => $('photoDlg').close());
+$('photoDlg').addEventListener('close', stopShot);   // 닫기 버튼·Esc·바깥 누르기 모두 촬영을 멈춤
+// 3·2·1 동안 설정 칸 잠금: inert가 막지 못하는 스크립트 클릭도 여기서 막음(잡는 단계에서 멈춤)
+$('photoDlg').addEventListener('click', (e) => {
+  if (photoState.busy && e.target.closest?.(PHOTO_LOCK)) { e.stopImmediatePropagation(); e.preventDefault(); }
+}, true);
 $('photoDlg').addEventListener('click', (e) => { if (e.target === $('photoDlg')) $('photoDlg').close(); });
 $('shootBtn').addEventListener('click', shootPhoto);
 $('photoSave').addEventListener('click', savePhotoShot);
@@ -3112,4 +3190,11 @@ window.__grab = () => renderer.domElement.toDataURL('image/png');
 
 // 확인·디버그용 손잡이
 window.__decorate = { photoState, PHOTO_ZONES, eyeZone, ANIMAL_POSES, npcNow, npcPicks, animalImages, drawPeopleForTest: drawPeople, captureScene, composePhoto, drawChibiForTest: drawChibi, CHIBI_POSES, openPhoto, shootPhoto, flatTreeCount, state, drops, dusts, cardPrefs, drawCard, openCard, get soundOn() { return soundOn; }, get audioState() { return audioCtx ? audioCtx.state : 'none'; }, applyPreset, setTool, select, setView, pickSurface, place, objects, camera, controls, renderer, scene, renderScene, applyEffects, setSeason, get season() { return season; }, PRESETS };
+// 포토존 바로 열기(2026-12-12): 주소 끝에 &zone=capfield처럼 포토존 이름을 붙이면 그 포토존을 고른 채로 사진찍기 창이 열림
+// (현장 QR 안내판용. 이름: sign 대학본부 간판·arch 제1공학관 아치탑·stands 남쪽 관람석 계단·capfield 운동장 학사모·
+//  eastwalk 동쪽 가로수길·field 운동장·iacf 산학협력관·union 학생회관)
+if (ZONE_BY_KEY[params.get('zone')]) {
+  openPhoto();
+  document.querySelector(`#zoneList [data-zone="${params.get('zone')}"]`)?.click();
+}
 window.__READY = true;

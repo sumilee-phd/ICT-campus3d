@@ -103,7 +103,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--orange); ou
 /* 사진찍기 창 */
 #photoDlg { width: min(1240px, 96vw); max-width: none; max-height: 94vh; padding: 0; border: none; border-radius: 16px; box-shadow: 0 18px 60px rgba(16, 24, 48, 0.35); color: var(--ink); font-family: var(--font); background: #fff; }
 #photoDlg::backdrop { background: rgba(16, 22, 40, 0.55); }
-#photoDlg .cardWrap { grid-template-columns: minmax(0, 1fr) 320px; }
+#photoDlg .cardWrap { grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr); }
+/* 3·2·1 버튼은 설정 칸 아래쪽에 붙여 스크롤하지 않아도 보이게, 촬영 중 잠근 칸은 흐리게(2026-12-12) */
+#photoDlg .photoActions { position: sticky; bottom: 0; z-index: 1; margin-top: auto; padding-top: 8px; background: #fff; box-shadow: 0 -10px 12px -8px rgba(16, 24, 48, 0.12); }
+#photoDlg .locked { opacity: 0.5; }
+#photoDlg .cardSide { scroll-padding-bottom: 116px; }   /* 키보드 이동·scrollIntoView 때 아래 고정 버튼 줄에 가리지 않게 */
+#photoDlg .cardSide > * { flex-shrink: 0; }   /* 설정 칸 높이가 정해져도 포즈 목록이 줄지 않고 칸 전체가 스크롤 */
 .photoStage { position: relative; overflow: hidden; }
 .photoStage canvas { width: 100%; height: auto; max-height: calc(94vh - 60px); object-fit: contain; border-radius: 8px; box-shadow: 0 6px 20px rgba(16, 24, 48, 0.18); }
 .photoCount { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-head); font-size: clamp(90px, 16vw, 220px); font-weight: 700; color: #fff; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.45); pointer-events: none; }
@@ -130,7 +135,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--orange); ou
 .poseBtn span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .poseBtn.now { box-shadow: inset 0 -3px 0 var(--season, var(--orange)); }
 .sideRow { grid-template-columns: repeat(4, 1fr); }
-.npcRow { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+/* 함께 찍는 동물: 수(4개)와 구성(2개)을 두 줄로(2026-12-12 「시즌 동물」「정보통신 동물」 이름이 한 줄에 들어가게) */
+.npcRow { display: grid; grid-template-columns: 1fr; gap: 2px; }
 .npcCount { grid-template-columns: repeat(4, 1fr); }
 .npcSet { grid-template-columns: repeat(2, 1fr); }
 .photoActions { grid-template-columns: 1fr 1fr; }
@@ -191,6 +197,11 @@ body[data-night="true"] #hint { background: rgba(20, 30, 56, 0.8); color: #dfe6f
   #shots { bottom: -10px; margin: auto -12px -10px; padding: 8px 12px 10px; }
   .cardWrap { grid-template-columns: 1fr; overflow-y: auto; }
   #cardCanvas { max-height: 38vh; }
+  /* 사진찍기 창: 미리보기 위, 설정 아래 한 줄(예전에는 설정 칸 320px이 남아 미리보기가 0px로 줄었음, 2026-12-12) */
+  #photoDlg { width: 100vw; max-height: 100dvh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+  #photoDlg .cardWrap { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); max-height: 100dvh; overflow: hidden; gap: 8px; padding: 10px; }
+  #photoDlg .photoStage { padding: 4px; }
+  #photoDlg .photoStage canvas { max-height: 30dvh; width: auto; max-width: 100%; }
   #views { left: 8px; right: auto; top: 8px; }
   #views button { padding: 6px 8px; font-size: 12px; }
   #selPanel { left: 8px; right: 8px; top: 52px; bottom: auto; width: auto; }
@@ -347,8 +358,8 @@ body[data-night="true"] #hint { background: rgba(20, 30, 56, 0.8); color: #dfe6f
           <button type="button" class="btn" data-npc="3" aria-pressed="false">3마리</button>
         </div>
         <div class="cardLayouts npcSet" role="group" aria-label="함께 찍는 동물 구성">
-          <button type="button" class="btn" data-npcset="season" aria-pressed="false" title="지금 시즌 동물 + 정보통신 동물">시즌 동물</button>
-          <button type="button" class="btn" data-npcset="ict" aria-pressed="false" title="안테나 토끼·와이파이 고양이·로봇 강아지·UTP 여우">정보통신 동물</button>
+          <button type="button" class="btn" data-npcset="season" aria-pressed="false" title="지금 시즌 동물 + 정보통신 동물(무작위, 다시 누르면 새로 뽑기)">시즌 동물</button>
+          <button type="button" class="btn" data-npcset="ict" aria-pressed="false" title="안테나 토끼·와이파이 고양이·로봇 강아지·UTP 여우 중 무작위(다시 누르면 새로 뽑기)">정보통신 동물</button>
         </div>
       </div>
       <p id="photoStatus" class="cardNote" role="status"></p>
