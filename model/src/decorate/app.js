@@ -1904,7 +1904,8 @@ const PHOTO_ZONES = [
   //   시험 촬영: 지도 자리(z −72)·눈높이 2.6 m는 학사모가 아치 창 3개를 가림 → 6 m 앞·눈높이 1.6 m·탑 꼭대기를 화면 위 끝에 붙여 아치 창이 머리 위로.
   //   졸업·입학 배치의 가운데 깃발(−12, −14.6, 기둥 9.2 m)은 이 거리에서 깃발이 캐릭터 가슴 높이라 몸 뒤에 가려지고 머리 위로 솟지 않음
   //   2026-12-12 운영자 「제1공학관 꽃다발」: 꽃다발 포즈(입학 시즌 그림)를 시즌과 상관없이 먼저 고름(preferAll). 그 방향 그림이 없는 주인공(동물)은 그대로
-  { key: 'arch', label: '제1공학관 아치탑', side: 'center', prefer: 'bouquet', preferAll: true, desc: '정면 기념사진 · 아치 창과 출입구 대칭, 깃대와 머리 겹침 없음', title: '운동장 가운데에서 본 제1공학관 중앙 아치탑(지도 02)',
+  //   같은 날 「제1공학관에 축하 문구도」: caption 'banner' = 인물 반대쪽 날개 벽에 시즌 카드 문구 현수막(drawZoneBanner)
+  { key: 'arch', label: '제1공학관 아치탑', side: 'center', prefer: 'bouquet', preferAll: true, caption: 'banner', desc: '정면 기념사진 · 아치 창과 출입구 대칭, 깃대와 머리 겹침 없음', title: '운동장 가운데에서 본 제1공학관 중앙 아치탑(지도 02)',
     pose: eyeZone({ pos: [-12.75, 1.6, -66], look: [-12.75, -9], fovH: 42, top: 24, low: -0.06, subj: { dist: 56, halfW: 9 } }) },
   // 03 남쪽 관람석 계단: 「낮은 계단이므로 가까이 접근해 인물과 표정을 크게」. 관람석(높이 0.1 m × 5단) 앞 8 m(z −31)로 다가가 캐릭터 1.2배,
   //   계단 띠가 캐릭터 뒤 화면 아래쪽에, 위는 제1공학관 서쪽 동 창(건물 위 끝은 잘림)
@@ -2860,6 +2861,53 @@ function setPhotoStep(n) {
 // 포토존 날리는 꽃잎(2026-12-12, 포토존 fx: 'petal'). 씨앗이 같아 미리보기(가로 900)와 촬영본(1800)의 꽃잎 자리가 같음.
 // 뒤쪽 꽃잎(작고 조금 옅음)은 인물보다 먼저, 앞쪽 꽃잎(큼)은 인물 위에 그리되 인물 상자 위 45 %(얼굴 쪽)는 비움
 const ZONE_FX_LABEL = { petal: '꽃잎 날림' };
+
+// 포토존 축하 현수막(2026-12-12, 포토존 caption: 'banner'). 제1공학관 아치탑은 정면 사진이라 날개 벽이 화면과 나란함 →
+// 평면 현수막을 벽에 건 모양으로 그려도 어색하지 않음. 문구는 시즌 카드 문구(카드에서 고친 문구 그대로, 졸업은 「졸업을 축하합니다」),
+// 색은 시즌 현수막 기본색(3D 현수막과 같은 바탕·안쪽 테두리·글자). 자리는 인물 반대쪽 날개 벽(아치 창·간판·로고와 겹치지 않음),
+// 인물보다 먼저 그려 벽에 걸린 것처럼 인물 뒤에 둠. 기념 카드는 카드 문구가 따로 있어 넣지 않음
+const BANNER_PHOTO_FONT = "'Paperlogy', '페이퍼로지', 'Gmarket Sans TTF', 'GmarketSansBold', 'Malgun Gothic', sans-serif";
+const zoneBannerText = () => (cardText().message || seasonText() || '').trim().slice(0, 24);
+function drawZoneBanner(g, rect, zone, side) {
+  if (zone?.caption !== 'banner') return;
+  const text = zoneBannerText();
+  if (!text) return;
+  const sd = SEASON_BY_KEY[season] || SEASON_BY_KEY.christmas;
+  const col = BANNER_COLORS.find((c) => c.key === sd.defaults?.bannerColor) || BANNER_COLORS.find((c) => c.key === 'navy');
+  const k = rect.h / 1200;
+  const w = rect.w * 0.27, h = rect.h * 0.072;
+  const cx = rect.x + rect.w * (side === 'right' ? 0.156 : 0.844), cy = rect.y + rect.h * 0.355;
+  const x0 = cx - w / 2, y0 = cy - h / 2;
+  g.save();
+  // 묶은 끈: 위 두 모서리에서 벽 고리까지
+  g.strokeStyle = 'rgba(40, 40, 48, 0.75)';
+  g.lineWidth = Math.max(1, 2.2 * k);
+  g.fillStyle = 'rgba(40, 40, 48, 0.85)';
+  for (const ex of [x0 + 10 * k, x0 + w - 10 * k]) {
+    g.beginPath(); g.moveTo(ex, y0 + 4 * k); g.lineTo(ex, y0 - 20 * k); g.stroke();
+    g.beginPath(); g.arc(ex, y0 - 21 * k, 3.2 * k, 0, Math.PI * 2); g.fill();
+  }
+  // 천: 그림자 → 바탕 → 안쪽 테두리 → 글자
+  g.shadowColor = 'rgba(0, 0, 0, 0.28)';
+  g.shadowBlur = 12 * k;
+  g.shadowOffsetY = 6 * k;
+  g.fillStyle = col.bg;
+  g.fillRect(x0, y0, w, h);
+  g.shadowColor = 'transparent';
+  g.globalAlpha = 0.6;
+  g.strokeStyle = col.fg;
+  g.lineWidth = 2.4 * k;
+  const ins = 6 * k;
+  g.strokeRect(x0 + ins, y0 + ins, w - ins * 2, h - ins * 2);
+  g.globalAlpha = 1;
+  const ft = fitText(g, text, BANNER_PHOTO_FONT, 800, Math.round(50 * k), Math.max(10, Math.round(26 * k)), w - 44 * k, 1);
+  g.font = ft.font;
+  g.fillStyle = col.fg;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(ft.lines[0] || text, cx, cy + h * 0.03);
+  g.restore();
+}
 const PETAL_COLS = ['#f9c5d5', '#f6b0c6', '#ffd6e3', '#fff0f5'];
 const PETAL_FIELD = (() => {
   const rnd = mulberry(1212);
@@ -2925,9 +2973,10 @@ async function drawPhotoPreview() {
   const zone = ZONE_BY_KEY[PP.zone];
   const bg = zoneBg(zone, 900, 600);
   g.drawImage(bg, 0, 0, c.width, c.height);
+  drawZoneBanner(g, { x: 0, y: 0, w: c.width, h: c.height }, zone, PP.side);
   if (zone.fx === 'petal') drawPetals(g, { x: 0, y: 0, w: c.width, h: c.height }, 'back');
   const n = npcCount();
-  $('photoStatus').textContent = `${zone.label} · ${zone.desc}` + (ZONE_FX_LABEL[zone.fx] ? ` · ${ZONE_FX_LABEL[zone.fx]}` : '') + (n ? ` · ${NPC_SETS[npcSetKey()].label} ${n}마리 함께(${npcNow().map(animalLabel).join('·')})` : '') + (bg.hiddenCount ? ` · 앞을 가리는 장식 ${bg.hiddenCount}개 빼고 촬영` : '');
+  $('photoStatus').textContent = `${zone.label} · ${zone.desc}` + (ZONE_FX_LABEL[zone.fx] ? ` · ${ZONE_FX_LABEL[zone.fx]}` : '') + (zone.caption === 'banner' ? ` · 현수막 ${zoneBannerText()}` : '') + (n ? ` · ${NPC_SETS[npcSetKey()].label} ${n}마리 함께(${npcNow().map(animalLabel).join('·')})` : '') + (bg.hiddenCount ? ` · 앞을 가리는 장식 ${bg.hiddenCount}개 빼고 촬영` : '');
   const meta = photoPose();
   if (!meta) return;
   const tok = ++photoState.tok;
@@ -2936,6 +2985,7 @@ async function drawPhotoPreview() {
   await animalImages(npcs);
   if (!img || photoState.final || tok !== photoState.tok || meta !== photoPose() || zone !== ZONE_BY_KEY[PP.zone]) return;
   g.drawImage(bg, 0, 0, c.width, c.height);   // 기다리는 사이 다른 그리기가 끼었으면 바탕부터 다시
+  drawZoneBanner(g, { x: 0, y: 0, w: c.width, h: c.height }, zone, PP.side);
   drawPeopleFx(g, { x: 0, y: 0, w: c.width, h: c.height }, { img, meta, side: PP.side, flip: !!PP.flip, zone }, npcs);
 }
 
@@ -2949,6 +2999,7 @@ async function composePhoto(shot = null) {
   c.height = PHOTO_H;
   const g = c.getContext('2d');
   g.drawImage(bg, 0, 0);
+  drawZoneBanner(g, { x: 0, y: 0, w: PHOTO_W, h: PHOTO_H }, zone, s.side);
   const img = meta ? await chibiImage(meta) : null;
   await animalImages(npcs);
   if (img) drawPeopleFx(g, { x: 0, y: 0, w: PHOTO_W, h: PHOTO_H }, { img, meta, side: s.side, flip: s.flip, zone }, npcs);
