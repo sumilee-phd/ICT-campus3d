@@ -281,7 +281,10 @@ function computePortraitHeroPose(aspect) {
  */
 function computeCampusEastPose(aspect, isS08Mode = false) {
   // 7차(운영자): S08 세로 화면에서 캠퍼스가 크게 보이게 37.5° → 58°, 좌우 여백 0.92
-  const elevRad = THREE.MathUtils.degToRad(isS08Mode ? 58 : 35.5);
+  // 2026-12-12(운영자 「모바일 조감 구도도 고쳐 줘」): 대화형 세로 화면(폭/높이 0.8 미만: 휴대폰·세로 태블릿)의 조감도
+  // 같은 세로 구도로. 낮은 각도로는 가로 폭에 맞춰 작아져 화면 위쪽이 비었음. 캡처(?capture)는 그대로
+  const tall = isS08Mode || (!isCapture && aspect < 0.8);
+  const elevRad = THREE.MathUtils.degToRad(tall ? 58 : 35.5);
   const dir = new THREE.Vector3(Math.cos(elevRad), Math.sin(elevRad), 0.025).normalize();
   return fitCornersPose({
     corners: ALL_CAMPUS_CORNERS,
@@ -289,8 +292,8 @@ function computeCampusEastPose(aspect, isS08Mode = false) {
     up: new THREE.Vector3(0, 1, 0),
     fov: 34,
     aspect,
-    targetFillX: isS08Mode ? 0.92 : 0.88,
-    targetFillY: isS08Mode ? 0.97 : 0.86,
+    targetFillX: tall ? 0.92 : 0.88,
+    targetFillY: tall ? 0.97 : 0.86,
     initTarget: new THREE.Vector3(-22, 8, -62),
     initDist: 320,
   });
@@ -390,10 +393,12 @@ let basePose = computeViewPose(currentView, window.innerWidth / window.innerHeig
 function applyPose(pose, orbitAngleRad = 0, distScale = 1.0) {
   camera.fov = pose.fov;
   camera.aspect = window.innerWidth / window.innerHeight;
-  if (isS08) {
-    // 7차(운영자): 화면 아래 키네틱 카드 자리(높이 60~74%)를 비우려고 캠퍼스를 화면 높이의 15%만큼 위로 올림
-    const w = window.innerWidth, h = window.innerHeight;
-    camera.setViewOffset(w, h, 0, Math.round(h * 0.15), w, h);
+  const w = window.innerWidth, h = window.innerHeight;
+  // 7차(운영자): 화면 아래 키네틱 카드 자리(높이 60~74%)를 비우려고 캠퍼스를 화면 높이의 15%만큼 위로 올림(영상 캡처에서만)
+  // 2026-12-12: 대화형 세로 화면은 아래쪽 시점 버튼 2줄(화면 높이 약 13%)의 절반만큼 7% 올림, 가로 화면은 가운데
+  const shiftY = isCapture ? (isS08 ? 0.15 : 0) : (w / h < 0.8 ? 0.07 : 0);
+  if (shiftY) {
+    camera.setViewOffset(w, h, 0, Math.round(h * shiftY), w, h);
   } else {
     camera.clearViewOffset();
   }
