@@ -259,31 +259,31 @@ footer a{color:#fff}
 <main id="top">
  <section class="hero" id="season" aria-labelledby="h-title">
   <div class="wrap">
-   <div class="show rise" id="show">
+   <div class="show rise day" id="show" style="--sc:#c2457a">
     <picture>
-     <source id="heroSrcM" media="(max-width:760px)" srcset="img/season/christmas_m.webp" width="1080" height="1080">
-     <img id="heroImg" src="img/season/christmas.webp" width="2400" height="1350" alt="크리스마스 배치를 놓은 캠퍼스 3D 모형의 밤 조명 장면: 운동장 트리와 선물 상자, 눈사람, 대학본부와 학생회관 옥상 산타 모자, 건물 둘레 전구 줄, 내리는 눈" fetchpriority="high">
+     <source id="heroSrcM" media="(max-width:760px)" srcset="img/season/welcome_m.webp" width="1080" height="1080">
+     <img id="heroImg" src="img/season/welcome.webp" width="2400" height="1350" alt="입학 배치를 놓은 캠퍼스 3D 모형: 벚꽃나무, 튤립 화단, 학교 깃발, 풍선, 날리는 벚꽃잎" fetchpriority="high">
     </picture>
     <div class="scrim"></div>
     <div class="copy">
-     <p class="badge rise d1"><i aria-hidden="true"></i><span id="badgeTxt">지금 시즌</span></p>
-     <h1 id="h-title" class="rise d1"><small>ICT폴리텍대학 3D 시뮬레이터</small> <span class="sname" id="sname">크리스마스</span> 캠퍼스</h1>
+     <p class="badge rise d1"><i aria-hidden="true"></i><span id="badgeTxt">시즌 미리보기</span></p>
+     <h1 id="h-title" class="rise d1"><small>ICT폴리텍대학 3D 시뮬레이터</small> <span class="sname" id="sname">입학</span> 캠퍼스</h1>
      <p class="lede rise d2">건물 7개 동의 3D 모형에서 시즌 장식과 포토존 기념 사진을 바로 만들 수 있습니다.</p>
      <div class="acts rise d2">
       <a class="btn pri" data-link="decorate" href="#season">우리 학교 꾸미기</a>
       <a class="btn" data-link="model" href="#buildings">캠퍼스 둘러보기</a>
      </div>
-     <p class="status" id="status" aria-live="polite">크리스마스 배치 · 눈 내리기 · 밤 조명</p>
+     <p class="status" id="status" aria-live="polite">입학 배치 · 벚꽃잎 날리기</p>
     </div>
     <div class="dock rise d2" id="dock" role="group" aria-label="시즌 미리보기">
      <button type="button" class="sea" data-season="newyear" aria-pressed="false"><img src="img/season/newyear_t.webp" width="360" height="240" alt="">설날</button>
      <button type="button" class="sea" data-season="valentine" aria-pressed="false"><img src="img/season/valentine_t.webp" width="360" height="240" alt="">발렌타인데이</button>
      <button type="button" class="sea" data-season="graduation" aria-pressed="false"><img src="img/season/graduation_t.webp" width="360" height="240" alt="">졸업</button>
-     <button type="button" class="sea" data-season="welcome" aria-pressed="false"><img src="img/season/welcome_t.webp" width="360" height="240" alt="">입학</button>
+     <button type="button" class="sea" data-season="welcome" aria-pressed="true"><img src="img/season/welcome_t.webp" width="360" height="240" alt="">입학</button>
      <button type="button" class="sea" data-season="children" aria-pressed="false"><img src="img/season/children_t.webp" width="360" height="240" alt="">어린이날</button>
      <button type="button" class="sea" data-season="chuseok" aria-pressed="false"><img src="img/season/chuseok_t.webp" width="360" height="240" alt="">추석</button>
      <button type="button" class="sea" data-season="halloween" aria-pressed="false"><img src="img/season/halloween_t.webp" width="360" height="240" alt="">할로윈</button>
-     <button type="button" class="sea" data-season="christmas" aria-pressed="true"><img src="img/season/christmas_t.webp" width="360" height="240" alt="">크리스마스</button>
+     <button type="button" class="sea" data-season="christmas" aria-pressed="false"><img src="img/season/christmas_t.webp" width="360" height="240" alt="">크리스마스</button>
     </div>
    </div>
   </div>
@@ -459,7 +459,12 @@ footer a{color:#fff}
   return 'christmas';
  };
  const today = seasonForDate(new Date());
- let cur = today;
+ /* 첫 화면 기본 시즌: FEATURED에 시즌 이름을 넣으면 날짜와 관계없이 그 시즌으로 시작, null이면 접속 날짜 시즌.
+    주소 ?season=시즌이름 이 있으면 그 시즌이 우선. 정적 HTML(첫 그림·제목·눌린 버튼)도 FEATURED 시즌에 맞춰 둠. */
+ const FEATURED = 'welcome';
+ const asked = new URLSearchParams(location.search).get('season');
+ const known = (k) => k != null && Object.hasOwn(SEASON_BY, k);
+ let cur = known(asked) ? asked : (known(FEATURED) ? FEATURED : today);
 
  /* 버튼 주소: 꾸미기는 고른 시즌의 배치로(?preset=), 밤 장면 시즌은 밤 조명을 켠 채로(&night), 포토존은 대학본부 간판 포토존을 연 채로 */
  const decoUrl = (extra = '') => SITE + 'model/decorate.html?preset=' + cur + (SEASON_BY[cur].night ? '&night' : '') + extra;
@@ -500,10 +505,10 @@ footer a{color:#fff}
   if (b.dataset.season === today) b.insertAdjacentHTML('afterbegin', '<span class="now">지금</span>');
   b.addEventListener('click', () => { if (b.dataset.season !== cur) pick(b.dataset.season); });
  });
- /* 정적 HTML은 크리스마스. 다른 시즌 날짜면 그 시즌으로, 같으면 버튼 주소만 */
- if (today !== 'christmas') pick(today, true); else applyLinks();
- const nowBtn = dockBtns.find((b) => b.dataset.season === today);
- if (mqM.matches && nowBtn) $('dock').scrollLeft = Math.max(0, nowBtn.offsetLeft - 12);
+ /* 첫 시즌 칠하기(정적 HTML과 같은 시즌이면 같은 그림 주소라 다시 받지 않음), 모바일 도크는 고른 시즌이 보이게 */
+ pick(cur, true);
+ const curBtn = dockBtns.find((b) => b.dataset.season === cur);
+ if (mqM.matches && curBtn) $('dock').scrollLeft = Math.max(0, curBtn.offsetLeft - 12);
 
  /* 건물 이름표: 렌더 때 계산한 지붕 가운데 자리(x·y 데스크톱 그림, mx·my 모바일 자른 그림, 0~1 비율) */
  const PINS = [
