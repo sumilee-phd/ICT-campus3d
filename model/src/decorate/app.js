@@ -1934,10 +1934,12 @@ const ZONE_BY_KEY = Object.fromEntries(PHOTO_ZONES.map((z) => [z.key, z]));
 // (그림 기준 학생캐릭터_그림_제작기준_20261212.md). 동물 주인공은 함께 찍는 동물 그림(4방향 + 추가 포즈)을 캐릭터 크기로 씀(fh 그대로, 함께 찍을 때만 × ANIMAL_SIZE)
 const HERO_LABELS = { chibi: '기본 캐릭터' };
 const heroOf = (p) => p?.hero || 'chibi';
+// 2026-12-13 동물 공통 포즈(인사하기·양손 하트·점프·학사모 던지기, 앞모습)를 동물 주인공 포즈로도 씀. 포즈 키는 캐릭터 포즈 키와 같음
+const ANIMAL_POSE_LABELS = { wave: '인사하기', heart: '양손 하트', jump: '점프', capthrow: '학사모 던지기' };
 const ANIMAL_HERO_POSES = ANIMAL_POSES.map((a) => ({
   key: `hero_${a.key}`, hero: `animal:${a.animal}`, animal: a.animal, season: null, pose: a.pose || 'stand',
-  label: a.pose === 'capthrow' ? '학사모 던지기' : '기본 자세', view: a.view, body: 'full', file: a.file,
-  w: a.w, h: a.h, fh: a.fh, lift: 0, fx: a.fx, fw: a.fw,
+  label: ANIMAL_POSE_LABELS[a.pose] || '기본 자세', view: a.view, body: 'full', file: a.file,
+  w: a.w, h: a.h, fh: a.fh, lift: a.lift || 0, fx: a.fx, fw: a.fw,
 }));
 const ALL_POSES = [...CHIBI_POSES, ...ANIMAL_HERO_POSES];
 const POSE_BY_KEY = Object.fromEntries(ALL_POSES.map((p) => [p.key, p]));
@@ -2064,7 +2066,8 @@ function animalView(meta, d, flip = false) {
   if (v === 'left' || v === 'right' || v === 'side') return d > 0 ? 'left' : 'right';   // 캐릭터 쪽을 봄
   return 'front';
 }
-// 캐릭터와 같은 포즈·방향의 추가 그림이 있으면 그 그림(예: 캐릭터 학사모 던지기 앞모습 → 부엉이도 학사모 던지기), 없으면 기본 4방향
+// 캐릭터와 같은 포즈·방향의 추가 그림이 있으면 그 그림(예: 캐릭터 학사모 던지기 앞모습 → 부엉이도 학사모 던지기), 없으면 기본 4방향.
+// 2026-12-13부터 12종 모두 공통 포즈 4개(인사하기 wave·양손 하트 heart·점프 jump·학사모 던지기 capthrow, 앞모습)가 있음
 function animalSprite(name, view, pose = null) {
   const m = (pose && ANIMAL_BY_KEY[`${name}_${pose}_${view[0]}`]) || ANIMAL_BY_KEY[`${name}_${view[0]}`] || ANIMAL_BY_KEY[`${name}_f`];
   const img = m && animalLoaded.get(m.key);
@@ -2081,27 +2084,32 @@ const npcDirs = (side, n) => Array.from({ length: n }, (_, i) => (side === 'left
 const NPC_GAP = 1;            // 마주 보는 두 그림 끝 거리의 몇 배만큼 띄우는지(1 = 그림 끝이 맞닿음)
 const NPC_GAP_MIN = 0.75;     // 자리가 모자랄 때 좁히는 한도
 const NPC_SHRINK_MIN = 0.8;   // 그래도 모자랄 때 동물 크기를 줄이는 한도
-function npcBoxes(mb, rect, side, sprites, zone = null, bounds = [0, 1], horizonY = null) {
+function npcBoxes(mb, rect, side, sprites, zone = null, bounds = [0, 1], horizonY = null, animalMain = false) {
   const unit = rect.h * 0.62 * (zone?.scale || 1);   // 캐릭터 기준 키
   const headY = mb.full ? mb.ground - mb.base : rect.y + rect.h - mb.base;
   const footMain = headY + unit;   // 캐릭터 발 줄
   const hz = horizonY != null && horizonY < footMain - 4 ? horizonY : null;
   const dirs = npcDirs(side, sprites.length);
   const charHalf = unit * 0.18;   // 캐릭터 몸 반폭
+  // 동물 주인공(2026-12-13): 캐릭터와 달리 그림 폭이 포즈마다 크게 달라(강아지 점프의 펼친 귀 등) 고정 반폭이면 옆 동물이 거의 가려짐
+  // → 발 자리에서 그림 끝까지 거리의 0.8배(그림 끝이 조금 겹침)와 고정 반폭 중 큰 값
+  const half = (d) => (animalMain ? Math.max(charHalf, (d > 0 ? mb.x + mb.w - mb.footX : mb.footX - mb.x) * 0.8) : charHalf);
   const limit = { 1: rect.x + rect.w * Math.min(0.99, bounds[1]), '-1': rect.x + rect.w * Math.max(0.01, bounds[0]) };
   const place = (gap, size) => {
-    const edge = { 1: mb.footX + charHalf, '-1': mb.footX - charHalf };   // 쪽마다 앞 그림이 끝난 자리
+    const edge = { 1: mb.footX + half(1), '-1': mb.footX - half(-1) };   // 쪽마다 앞 그림이 끝난 자리
     return sprites.map((m, i) => {
       const d = dirs[i];
       const stand = unit * NPC_DEPTH[i];
       const ground = hz != null ? hz + (footMain - hz) * NPC_DEPTH[i] : headY + stand;
-      const h = stand * (m.fh || 1) * ANIMAL_SIZE * size;
+      const unitA = stand * ANIMAL_SIZE * size;   // 이 동물 자리의 캐릭터 기준 키(fh·lift의 단위)
+      const h = unitA * (m.fh || 1);
+      const lift = unitA * (m.lift || 0);         // 점프 그림(2026-12-13 공통 포즈)은 땅에서 띄움 → 발밑 그림자가 작고 옅어짐
       const w = (h * m.w) / m.h;
       const fx = m.flip ? 1 - (m.fx ?? 0.5) : (m.fx ?? 0.5);
       const near = d > 0 ? w * fx : w * (1 - fx);   // 발 자리 → 캐릭터 쪽 그림 끝
       const cx = edge[d] + d * near * gap[d];
       edge[d] = cx + d * (w - near) * gap[d];
-      return { x: cx - w * fx, y: ground - h, w, h, full: true, ground, lift: 0, base: stand * ANIMAL_SIZE * size, footX: cx, footW: w * (m.fw ?? 0.6), dir: d };
+      return { x: cx - w * fx, y: ground - lift - h, w, h, full: true, ground, lift, base: unitA, footX: cx, footW: w * (m.fw ?? 0.6), dir: d };
     });
   };
   const over = (boxes, d) => {
@@ -2126,13 +2134,13 @@ function drawPeople(g, rect, main, names = [], bounds = [0, 1]) {
   // 추가 포즈 그림(학사모 던지기)은 캐릭터 왼쪽에 서면 좌우 반전: 던진 학사모가 캐릭터 머리 쪽이 아닌 바깥쪽으로 날아가게(2026-12-12 시험 촬영)
   const sprites = names.map((n, i) => {
     const s = animalSprite(n, animalView(main.meta, dirs[i], main.flip), main.meta?.pose);
-    if (s) s.flip = !!s.pose && dirs[i] < 0;
+    if (s) s.flip = s.pose === 'capthrow' && dirs[i] < 0;   // 2026-12-13 공통 포즈 중 학사모 던지기만(나머지는 원본 방향 그대로)
     return s;
   }).filter(Boolean);
   // 지평선: 사진 배경은 이 칸 크기로 찍은 포토존 사진(captureScene) — 수평 카메라 + 렌즈 이동이라 지평선 = 칸 위에서 높이 × shift / 2
   const pose = sprites.length && look?.pose ? look.pose(rect.w / rect.h) : null;
   const horizonY = pose ? rect.y + (rect.h * Math.max(1, pose.shift || 1)) / 2 : null;
-  const boxes = sprites.length ? npcBoxes(mb, rect, main.side, sprites, main.zone, bounds, horizonY) : [];
+  const boxes = sprites.length ? npcBoxes(mb, rect, main.side, sprites, main.zone, bounds, horizonY, !!main.meta?.animal) : [];
   for (let i = boxes.length - 1; i >= 0; i--) paintFigure(g, sprites[i].img, boxes[i], rect, !!sprites[i].flip);
   if (main.img) paintFigure(g, main.img, mb, rect, main.flip);
   const all = [mb, ...boxes];
